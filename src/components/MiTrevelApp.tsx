@@ -196,7 +196,7 @@ export function MiTrevelApp() {
       try {
         const [bRes, fRes, authRes] = await Promise.all([
           fetch("/api/bookings"),
-          fetch("/api/favorites?sessionKey=mi-trevel-session"),
+          fetch("/api/favorites"),
           fetch("/api/auth"),
         ]);
         if (bRes.ok) {
@@ -315,7 +315,6 @@ export function MiTrevelApp() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          sessionKey: "mi-trevel-session",
           itemId,
           itemType,
         }),
@@ -378,6 +377,13 @@ export function MiTrevelApp() {
       } else if (data.user) {
         setUser(data.user);
         setAuthPassword("");
+        const bookingsRes = await fetch("/api/bookings");
+        if (bookingsRes.ok) {
+          const bookingsData = await bookingsRes.json();
+          if (Array.isArray(bookingsData.bookings)) {
+            setBookingsList(bookingsData.bookings);
+          }
+        }
         setPassengerName(data.user.name.toUpperCase());
         setPassengerEmail(data.user.email);
         setPassengerPhone(data.user.phone || "+998 90 123 45 67");
@@ -418,6 +424,13 @@ export function MiTrevelApp() {
   const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!bookingOffer) return;
+    if (!user) {
+      setBookingOffer(null);
+      setAuthTab("login");
+      setAuthModalOpen(true);
+      setAuthError("Войдите или зарегистрируйтесь, чтобы отправить заявку.");
+      return;
+    }
     setBookingLoading(true);
 
     const fromObj =
@@ -459,9 +472,12 @@ export function MiTrevelApp() {
         }),
       });
       const data = await res.json();
-      if (data.booking) {
+      if (res.ok && data.booking) {
         setBookingsList((prev) => [data.booking, ...prev]);
         setBookingSuccess(data.booking);
+      } else {
+        setAuthError(data.error || "Не удалось отправить заявку");
+        setBookingOffer(null);
       }
     } catch (err) {
       console.error("Failed to create booking:", err);
