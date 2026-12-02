@@ -194,9 +194,10 @@ export function MiTrevelApp() {
   useEffect(() => {
     async function loadInitialData() {
       try {
-        const [bRes, fRes] = await Promise.all([
+        const [bRes, fRes, authRes] = await Promise.all([
           fetch("/api/bookings"),
           fetch("/api/favorites?sessionKey=mi-trevel-session"),
+          fetch("/api/auth"),
         ]);
         if (bRes.ok) {
           const bData = await bRes.json();
@@ -208,6 +209,15 @@ export function MiTrevelApp() {
           const fData = await fRes.json();
           if (Array.isArray(fData.favorites)) {
             setFavoritesList(fData.favorites);
+          }
+        }
+        if (authRes.ok) {
+          const authData = await authRes.json();
+          if (authData.user) {
+            setUser(authData.user);
+            setPassengerName(authData.user.name.toUpperCase());
+            setPassengerEmail(authData.user.email);
+            setPassengerPhone(authData.user.phone || "");
           }
         }
       } catch (e) {
@@ -367,6 +377,7 @@ export function MiTrevelApp() {
         setAuthError(data.error || "Ошибка авторизации");
       } else if (data.user) {
         setUser(data.user);
+        setAuthPassword("");
         setPassengerName(data.user.name.toUpperCase());
         setPassengerEmail(data.user.email);
         setPassengerPhone(data.user.phone || "+998 90 123 45 67");
@@ -376,6 +387,22 @@ export function MiTrevelApp() {
       setAuthError("Ошибка соединения с сервером");
     } finally {
       setAuthLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      });
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      setUser(null);
+      setBookingsList([]);
+      setAuthModalOpen(false);
     }
   };
 
@@ -2299,7 +2326,7 @@ export function MiTrevelApp() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setUser(null)}
+                    onClick={() => void handleLogout()}
                     className="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-600"
                   >
                     {t.authLogout}
@@ -2385,6 +2412,8 @@ export function MiTrevelApp() {
                     <input
                       type="password"
                       required
+                      minLength={8}
+                      maxLength={128}
                       value={authPassword}
                       onChange={(e) => setAuthPassword(e.target.value)}
                       placeholder="••••••••"
@@ -2692,9 +2721,9 @@ export function MiTrevelApp() {
                 </div>
               ) : (
                 <>
-                  {INITIAL_FLIGHTS.filter((f) =>
-                    favoritesList.includes(f.id)
-                  ).map((offer) => (
+                  {[...INITIAL_FLIGHTS, ...TRAIN_OFFERS, ...TOUR_OFFERS]
+                    .filter((offer) => favoritesList.includes(offer.id))
+                    .map((offer) => (
                     <div
                       key={offer.id}
                       className="flex items-center justify-between rounded-2xl bg-slate-50 p-3.5 border border-slate-200/70"
