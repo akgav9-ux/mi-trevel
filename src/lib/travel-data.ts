@@ -1472,7 +1472,7 @@ export const TOUR_OFFERS: FlightOffer[] = [
     mealIncluded: true,
     priceUsd: 550,
     timeOfDay: "morning",
-  },,
+  },
   {
     id: "tr-tour-4",
     category: "tours",
