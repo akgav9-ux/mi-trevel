@@ -173,6 +173,7 @@ export function MiTrevelApp() {
   const [priceChartModalOpen, setPriceChartModalOpen] = useState(false);
   const [allDestinationsModalOpen, setAllDestinationsModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false);
   const [mobileActiveTab, setMobileActiveTab] = useState<
     "home" | "tickets" | "favorites" | "profile"
   >("home");
@@ -1677,10 +1678,10 @@ export function MiTrevelApp() {
             </button>
 
             <div className="flex items-center gap-3">
-              {/* Language / Currency quick pill */}
+              {/* Language / Currency settings */}
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen((o) => !o)}
+                onClick={() => setMobileSettingsOpen((o) => !o)}
                 className="rounded-full bg-white/75 px-2.5 py-1 text-[11px] font-bold text-[#0B1832] shadow-2xs"
               >
                 {lang} • {currency}
@@ -1715,8 +1716,8 @@ export function MiTrevelApp() {
             </div>
           </div>
 
-          {/* Mobile Menu Drawer (Language RU/UZ/KG/TJ/KZ + Currency + Auth) */}
-          {mobileMenuOpen && (
+          {/* Mobile Language and Currency Settings */}
+          {mobileSettingsOpen && (
             <div className="relative z-40 mx-4 mb-3 rounded-2xl bg-white p-4 shadow-xl border border-blue-100">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <span className="text-xs font-bold uppercase text-slate-400">
@@ -1724,7 +1725,7 @@ export function MiTrevelApp() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={() => setMobileSettingsOpen(false)}
                   className="text-slate-400 hover:text-slate-600"
                 >
                   <X className="h-4 w-4" />
@@ -1768,6 +1769,43 @@ export function MiTrevelApp() {
                     </button>
                   ))}
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* Mobile Navigation Drawer */}
+          {mobileMenuOpen && (
+            <div className="relative z-40 mx-4 mb-3 rounded-2xl border border-blue-100 bg-white p-3 shadow-xl">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                <span className="text-xs font-bold uppercase text-slate-400">Меню</span>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-slate-400 hover:text-slate-600"
+                  aria-label="Закрыть меню"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => { setCategory("flights"); setMobileMenuOpen(false); setMobileActiveTab("home"); setMobileShowResults(false); }} className="rounded-xl bg-slate-50 px-3 py-3 text-left text-sm font-semibold text-[#0B1832]">
+                  <Plane className="mr-2 inline h-4 w-4 text-[#0066FF]" />{t.navFlights}
+                </button>
+                <button type="button" onClick={() => { setCategory("trains"); setMobileMenuOpen(false); setMobileActiveTab("home"); setMobileShowResults(false); }} className="rounded-xl bg-slate-50 px-3 py-3 text-left text-sm font-semibold text-[#0B1832]">
+                  <Train className="mr-2 inline h-4 w-4 text-[#0066FF]" />{t.navTrains}
+                </button>
+                <button type="button" onClick={() => { setCategory("tours"); setMobileMenuOpen(false); setMobileActiveTab("home"); setMobileShowResults(false); }} className="rounded-xl bg-slate-50 px-3 py-3 text-left text-sm font-semibold text-[#0B1832]">
+                  <Palmtree className="mr-2 inline h-4 w-4 text-[#0066FF]" />{t.navTours}
+                </button>
+                <button type="button" onClick={() => { setMobileMenuOpen(false); setMobileActiveTab("tickets"); setMyTicketsModalOpen(true); }} className="rounded-xl bg-slate-50 px-3 py-3 text-left text-sm font-semibold text-[#0B1832]">
+                  <Ticket className="mr-2 inline h-4 w-4 text-[#0066FF]" />{t.bottomNavTickets}
+                </button>
+                <button type="button" onClick={() => { setMobileMenuOpen(false); setMobileActiveTab("favorites"); setFavoritesModalOpen(true); }} className="rounded-xl bg-slate-50 px-3 py-3 text-left text-sm font-semibold text-[#0B1832]">
+                  <Heart className="mr-2 inline h-4 w-4 text-[#0066FF]" />{t.bottomNavFavorites}
+                </button>
+                <button type="button" onClick={() => { setMobileMenuOpen(false); setMobileActiveTab("profile"); setAuthModalOpen(true); }} className="rounded-xl bg-slate-50 px-3 py-3 text-left text-sm font-semibold text-[#0B1832]">
+                  <User className="mr-2 inline h-4 w-4 text-[#0066FF]" />{t.bottomNavProfile}
+                </button>
               </div>
             </div>
           )}
