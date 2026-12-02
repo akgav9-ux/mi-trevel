@@ -42,9 +42,6 @@ import {
   X,
   ArrowUpDown,
   ArrowRight,
-  Monitor,
-  Smartphone,
-  Columns,
   ShieldCheck,
   Trash2,
 } from "lucide-react";
@@ -97,8 +94,8 @@ export function MiTrevelApp() {
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [currencyDropdownOpen, setCurrencyDropdownOpen] = useState(false);
 
-  // View Mode: "pc" (1. ПК версия), "mobile" (2. Мобильная версия), or "both"
-  const [viewMode, setViewMode] = useState<"pc" | "mobile" | "both">("pc");
+  // Layout follows the actual viewport; no manual switch is shown.
+  const [viewMode, setViewMode] = useState<"pc" | "mobile">("pc");
 
   // Active Category: flights | trains | tours
   const [category, setCategory] = useState<"flights" | "trains" | "tours">("flights");
@@ -191,11 +188,13 @@ export function MiTrevelApp() {
   const currentCurrencyObj =
     CURRENCIES.find((c) => c.code === currency) || CURRENCIES[0];
 
-  // Auto-detect mobile screen on first mount
+  // Keep the correct layout after rotation, resize, or split-screen changes.
   useEffect(() => {
-    if (typeof window !== "undefined" && window.innerWidth < 768) {
-      setViewMode("mobile");
-    }
+    const media = window.matchMedia("(max-width: 767px)");
+    const updateLayout = () => setViewMode(media.matches ? "mobile" : "pc");
+    updateLayout();
+    media.addEventListener("change", updateLayout);
+    return () => media.removeEventListener("change", updateLayout);
   }, []);
 
   // Load initial bookings & favorites from PostgreSQL API
@@ -1610,9 +1609,9 @@ export function MiTrevelApp() {
   // RENDER: 2. MOBILE VERSION (EXACT REPLICA OF IMAGE 2)
   // ============================================================================
   const renderMobileVersion = () => (
-    <div className="min-h-screen w-full bg-gradient-to-b from-[#69ADF9] via-[#B4D8FD] to-[#E6F0FC] py-0 sm:py-6 flex justify-center items-start font-sans">
-      {/* Mobile Device Container matching Image 2 */}
-      <div className="relative w-full max-w-[430px] min-h-screen sm:min-h-[880px] sm:rounded-[44px] bg-[#EEF4FC] shadow-2xl sm:border-[6px] sm:border-white/80 overflow-hidden flex flex-col justify-between pb-24">
+    <div className="min-h-[100svh] w-full bg-[#EEF4FC] font-sans">
+      {/* Full-screen responsive mobile layout */}
+      <div className="relative min-h-[100svh] w-full overflow-hidden bg-[#EEF4FC] pb-28">
         {/* Top Hero Background with Sky, Clouds & Airplane */}
         <div className="relative overflow-visible pb-4">
           <div
@@ -1622,28 +1621,6 @@ export function MiTrevelApp() {
             }}
           />
           <div className="absolute inset-x-0 top-0 h-[330px] bg-gradient-to-b from-[#BADEFF]/80 via-[#D7ECFF]/75 to-[#EEF4FC] pointer-events-none" />
-
-          {/* iOS Status Bar (9:41 + Signal/WiFi/100 Battery) */}
-          <div className="relative z-20 flex items-center justify-between px-6 pt-3 pb-1 text-[#0B1832]">
-            <span className="text-[15px] font-bold tracking-tight">9:41</span>
-            <div className="flex items-center gap-1.5">
-              {/* Signal bars */}
-              <div className="flex items-end gap-[2px] h-3">
-                <span className="w-[3px] h-1.5 bg-[#0B1832] rounded-xs" />
-                <span className="w-[3px] h-2 bg-[#0B1832] rounded-xs" />
-                <span className="w-[3px] h-2.5 bg-[#0B1832] rounded-xs" />
-                <span className="w-[3px] h-3 bg-[#0B1832] rounded-xs" />
-              </div>
-              {/* Wi-Fi icon */}
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
-                <path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9z" />
-              </svg>
-              {/* Battery 100 */}
-              <span className="inline-flex items-center rounded-md bg-[#0B1832] px-1.5 py-0.5 text-[10px] font-extrabold text-white leading-none">
-                100
-              </span>
-            </div>
-          </div>
 
           {/* Mobile App Header (mi-trevel + Heart + Hamburger Menu) */}
           <div className="relative z-20 flex items-center justify-between px-5 py-2.5">
@@ -1822,7 +1799,7 @@ export function MiTrevelApp() {
             </div>
 
             {/* From (Ташкент TAS) & To (Стамбул IST) Side-by-Side with Center Swap Circle */}
-            <div className="relative mt-3 flex items-center gap-2">
+            <div className="relative mt-3 flex flex-col items-stretch gap-1.5">
               <CityAutocomplete
                 valueCode={mobileFromCode}
                 onSelect={(airport: AirportCity) =>
@@ -1841,7 +1818,8 @@ export function MiTrevelApp() {
                   setMobileFromCode(mobileToCode);
                   setMobileToCode(temp);
                 }}
-                className="z-10 -mx-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#0066FF] shadow-md border border-blue-100 hover:scale-105 transition cursor-pointer"
+                aria-label={lang === "RU" ? "Поменять города местами" : "Swap cities"}
+                className="z-10 mx-auto -my-1 flex h-9 w-9 shrink-0 rotate-90 items-center justify-center rounded-full bg-white text-[#0066FF] shadow-md border border-blue-100 hover:scale-105 transition cursor-pointer"
               >
                 <ArrowLeftRight className="h-4 w-4" />
               </button>
@@ -2161,7 +2139,7 @@ export function MiTrevelApp() {
         </div>
 
         {/* Mobile Bottom Navigation Bar (Главная, Мои билеты, Избранное, Профиль) */}
-        <div className="sticky bottom-0 inset-x-0 z-30 rounded-t-[28px] bg-white px-4 py-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] border-t border-slate-100">
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-100 bg-white/95 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur-xl">
           <div className="grid grid-cols-4 items-center">
             <button
               type="button"
@@ -2243,69 +2221,15 @@ export function MiTrevelApp() {
               </span>
             </button>
           </div>
-          {/* iOS Home Indicator */}
-          <div className="mx-auto mt-2.5 h-1 w-32 rounded-full bg-slate-800/80" />
-        </div>
+         </div>
       </div>
     </div>
   );
 
   return (
     <div className="relative min-h-screen">
-      {/* Main View Content: 1. PC Version, 2. Mobile Version, or Both */}
-      {viewMode === "pc" && renderPcVersion()}
-      {viewMode === "mobile" && renderMobileVersion()}
-      {viewMode === "both" && (
-        <div className="space-y-8 bg-slate-900 pb-20">
-          <div>{renderPcVersion()}</div>
-          <div className="border-t-4 border-blue-500 pt-4">
-            {renderMobileVersion()}
-          </div>
-        </div>
-      )}
-
-      {/* Floating View Switcher Pill (1. ПК версия / 2. Мобильная версия) */}
-      <div className="fixed bottom-4 right-4 z-50 flex items-center gap-1 rounded-full bg-[#0D1B36]/95 p-1.5 text-white shadow-2xl border border-white/15 backdrop-blur-md">
-        <button
-          type="button"
-          onClick={() => setViewMode("pc")}
-          className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-            viewMode === "pc"
-              ? "bg-[#0066FF] text-white shadow-xs"
-              : "text-slate-300 hover:text-white"
-          }`}
-        >
-          <Monitor className="h-3.5 w-3.5" />
-          <span>{t.pcVersionLabel}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setViewMode("mobile")}
-          className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-            viewMode === "mobile"
-              ? "bg-[#0066FF] text-white shadow-xs"
-              : "text-slate-300 hover:text-white"
-          }`}
-        >
-          <Smartphone className="h-3.5 w-3.5" />
-          <span>{t.mobileVersionLabel}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setViewMode("both")}
-          title="Показать обе версии"
-          className={`hidden sm:flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-            viewMode === "both"
-              ? "bg-[#0066FF] text-white shadow-xs"
-              : "text-slate-300 hover:text-white"
-          }`}
-        >
-          <Columns className="h-3.5 w-3.5" />
-          <span>1 + 2</span>
-        </button>
-      </div>
+      {/* Layout is selected automatically from the screen width. */}
+      {viewMode === "pc" ? renderPcVersion() : renderMobileVersion()}
 
       {/* ==================================================================== */}
       {/* MODAL 1: REGISTRATION & LOGIN (/api/auth)                            */}
