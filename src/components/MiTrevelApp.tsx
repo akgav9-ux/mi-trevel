@@ -2075,7 +2075,7 @@ export function MiTrevelApp() {
                 {demoNotice}
               </p>
               <div className="space-y-2.5">
-                {activeOffers.slice(0, 4).map((offer) => (
+                {activeOffers.slice(0, category === "tours" ? 6 : 4).map((offer) => (
                   <div
                     key={offer.id}
                     className="rounded-2xl bg-white p-3.5 shadow-xs border border-slate-100"
