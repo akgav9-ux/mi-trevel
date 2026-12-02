@@ -164,6 +164,7 @@ export function MiTrevelApp() {
   const [passengerEmail, setPassengerEmail] = useState("");
   const [passengerPhone, setPassengerPhone] = useState("");
   const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingError, setBookingError] = useState("");
   const [bookingSuccess, setBookingSuccess] = useState<BookingRecord | null>(null);
 
   const [favoritesModalOpen, setFavoritesModalOpen] = useState(false);
@@ -194,9 +195,10 @@ export function MiTrevelApp() {
   useEffect(() => {
     async function loadInitialData() {
       try {
-        const [bRes, fRes] = await Promise.all([
+        const [bRes, fRes, authRes] = await Promise.all([
           fetch("/api/bookings"),
-          fetch("/api/favorites?sessionKey=mi-trevel-session"),
+          fetch("/api/favorites"),
+          fetch("/api/auth"),
         ]);
         if (bRes.ok) {
           const bData = await bRes.json();
@@ -208,6 +210,15 @@ export function MiTrevelApp() {
           const fData = await fRes.json();
           if (Array.isArray(fData.favorites)) {
             setFavoritesList(fData.favorites);
+          }
+        }
+        if (authRes.ok) {
+          const authData = await authRes.json();
+          if (authData.user) {
+            setUser(authData.user);
+            setPassengerName(authData.user.name.toUpperCase());
+            setPassengerEmail(authData.user.email);
+            setPassengerPhone(authData.user.phone || "");
           }
         }
       } catch (e) {
@@ -305,7 +316,6 @@ export function MiTrevelApp() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          sessionKey: "mi-trevel-session",
           itemId,
           itemType,
         }),
@@ -367,6 +377,14 @@ export function MiTrevelApp() {
         setAuthError(data.error || "Ошибка авторизации");
       } else if (data.user) {
         setUser(data.user);
+        setAuthPassword("");
+        const bookingsRes = await fetch("/api/bookings");
+        if (bookingsRes.ok) {
+          const bookingsData = await bookingsRes.json();
+          if (Array.isArray(bookingsData.bookings)) {
+            setBookingsList(bookingsData.bookings);
+          }
+        }
         setPassengerName(data.user.name.toUpperCase());
         setPassengerEmail(data.user.email);
         setPassengerPhone(data.user.phone || "+998 90 123 45 67");
@@ -379,10 +397,27 @@ export function MiTrevelApp() {
     }
   };
 
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      });
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      setUser(null);
+      setBookingsList([]);
+      setAuthModalOpen(false);
+    }
+  };
+
   // Open booking modal
   const handleOpenBooking = (offer: FlightOffer) => {
     setBookingOffer(offer);
     setBookingSuccess(null);
+    setBookingError("");
     if (!passengerName && user) setPassengerName(user.name.toUpperCase());
     if (!passengerEmail && user) setPassengerEmail(user.email);
   };
@@ -391,6 +426,14 @@ export function MiTrevelApp() {
   const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!bookingOffer) return;
+    if (!user) {
+      setBookingOffer(null);
+      setAuthTab("login");
+      setAuthModalOpen(true);
+      setAuthError("Войдите или зарегистрируйтесь, чтобы отправить заявку.");
+      return;
+    }
+    setBookingError("");
     setBookingLoading(true);
 
     const fromObj =
@@ -420,10 +463,10 @@ export function MiTrevelApp() {
           departDate,
           returnDate,
           duration: bookingOffer.durationText[lang],
-          passengerName: passengerName || "ALISHER KARIMOV",
-          passengerPassport: passengerPassport || "FA 7654321",
-          passengerEmail: passengerEmail || user?.email || "client@mi-trevel.com",
-          passengerPhone: passengerPhone || "+998 90 123 45 67",
+          passengerName,
+          passengerPassport,
+          passengerEmail: passengerEmail || user.email,
+          passengerPhone,
           passengersCount: totalPassengers,
           cabinClass,
           priceUsd: totalUsd,
@@ -432,12 +475,15 @@ export function MiTrevelApp() {
         }),
       });
       const data = await res.json();
-      if (data.booking) {
+      if (res.ok && data.booking) {
         setBookingsList((prev) => [data.booking, ...prev]);
         setBookingSuccess(data.booking);
+      } else {
+        setBookingError(data.error || "Не удалось отправить заявку");
       }
     } catch (err) {
       console.error("Failed to create booking:", err);
+      setBookingError("Ошибка соединения. Заявка не отправлена.");
     } finally {
       setBookingLoading(false);
     }
@@ -2299,7 +2345,7 @@ export function MiTrevelApp() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setUser(null)}
+                    onClick={() => void handleLogout()}
                     className="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-600"
                   >
                     {t.authLogout}
@@ -2385,6 +2431,8 @@ export function MiTrevelApp() {
                     <input
                       type="password"
                       required
+                      minLength={8}
+                      maxLength={128}
                       value={authPassword}
                       onChange={(e) => setAuthPassword(e.target.value)}
                       placeholder="••••••••"
@@ -2441,13 +2489,23 @@ export function MiTrevelApp() {
                   <ShieldCheck className="h-8 w-8" />
                 </div>
                 <h4 className="text-xl font-extrabold text-[#0D1B36]">
-                  {t.bookingSuccessTitle}
+                  {lang === "RU" ? "Заявка отправлена" : lang === "UZ" ? "So‘rov yuborildi" : lang === "KG" ? "Сурам жөнөтүлдү" : lang === "TJ" ? "Дархост фиристода шуд" : "Сұраныс жіберілді"}
                 </h4>
-                <p className="text-sm text-slate-500">{t.bookingSuccessSub}</p>
+                <p className="text-sm text-slate-500">
+                  {lang === "RU"
+                    ? "Это заявка, а не подтверждённый билет. Наличие мест и окончательную цену должен подтвердить поставщик."
+                    : lang === "UZ"
+                    ? "Bu tasdiqlangan chipta emas, so‘rovdir. Joy va yakuniy narx hamkor tomonidan tasdiqlanishi kerak."
+                    : lang === "KG"
+                    ? "Бул ырасталган билет эмес, өтүнмө. Орун жана акыркы баа өнөктөш тарабынан ырасталат."
+                    : lang === "TJ"
+                    ? "Ин дархост аст, на чиптаи тасдиқшуда. Ҷой ва нархи ниҳоиро шарик бояд тасдиқ кунад."
+                    : "Бұл расталған билет емес, өтінім. Орын мен соңғы бағаны серіктес растауы керек."}
+                </p>
 
                 <div className="rounded-2xl bg-slate-50 p-4 text-left border border-slate-200/80 space-y-1.5">
                   <div className="flex justify-between text-xs text-slate-400">
-                    <span>PNR / Код брони:</span>
+                    <span>{lang === "RU" ? "Номер заявки:" : lang === "UZ" ? "So‘rov raqami:" : lang === "KG" ? "Өтүнмө номери:" : lang === "TJ" ? "Рақами дархост:" : "Өтінім нөмірі:"}</span>
                     <span className="font-mono font-bold text-[#0066FF]">
                       {bookingSuccess.bookingCode}
                     </span>
@@ -2516,6 +2574,11 @@ export function MiTrevelApp() {
                   </div>
                 </div>
 
+                {bookingError && (
+                  <div className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">
+                    {bookingError}
+                  </div>
+                )}
                 <div>
                   <label className="block text-xs font-bold text-slate-600 mb-1">
                     {t.bookingPassengerName}
@@ -2692,9 +2755,9 @@ export function MiTrevelApp() {
                 </div>
               ) : (
                 <>
-                  {INITIAL_FLIGHTS.filter((f) =>
-                    favoritesList.includes(f.id)
-                  ).map((offer) => (
+                  {[...INITIAL_FLIGHTS, ...TRAIN_OFFERS, ...TOUR_OFFERS]
+                    .filter((offer) => favoritesList.includes(offer.id))
+                    .map((offer) => (
                     <div
                       key={offer.id}
                       className="flex items-center justify-between rounded-2xl bg-slate-50 p-3.5 border border-slate-200/70"
