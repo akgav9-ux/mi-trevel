@@ -90,7 +90,8 @@ const AVAILABLE_DATES = [
 export function MiTrevelApp() {
   // Language & Currency State
   const [lang, setLang] = useState<LanguageCode>("RU");
-  const [currency, setCurrency] = useState<CurrencyCode>("USD");
+  const [currency, setCurrency] = useState<CurrencyCode>("RUB");
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [currencyDropdownOpen, setCurrencyDropdownOpen] = useState(false);
 
@@ -187,6 +188,35 @@ export function MiTrevelApp() {
   }[lang];
   const currentCurrencyObj =
     CURRENCIES.find((c) => c.code === currency) || CURRENCIES[0];
+
+  // Restore each visitor's language and currency choice across page reloads.
+  useEffect(() => {
+    try {
+      const savedLanguage = window.localStorage.getItem("mi-trevel-language");
+      const savedCurrency = window.localStorage.getItem("mi-trevel-currency");
+
+      if (LANGUAGES.some((item) => item.code === savedLanguage)) {
+        setLang(savedLanguage as LanguageCode);
+      }
+      if (CURRENCIES.some((item) => item.code === savedCurrency)) {
+        setCurrency(savedCurrency as CurrencyCode);
+      }
+    } catch (error) {
+      console.warn("Could not restore language/currency preferences:", error);
+    } finally {
+      setPreferencesLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!preferencesLoaded) return;
+    try {
+      window.localStorage.setItem("mi-trevel-language", lang);
+      window.localStorage.setItem("mi-trevel-currency", currency);
+    } catch (error) {
+      console.warn("Could not save language/currency preferences:", error);
+    }
+  }, [lang, currency, preferencesLoaded]);
 
   // Keep the correct layout after rotation, resize, or split-screen changes.
   useEffect(() => {
