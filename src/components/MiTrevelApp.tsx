@@ -164,6 +164,7 @@ export function MiTrevelApp() {
   const [passengerEmail, setPassengerEmail] = useState("");
   const [passengerPhone, setPassengerPhone] = useState("");
   const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingError, setBookingError] = useState("");
   const [bookingSuccess, setBookingSuccess] = useState<BookingRecord | null>(null);
 
   const [favoritesModalOpen, setFavoritesModalOpen] = useState(false);
@@ -416,6 +417,7 @@ export function MiTrevelApp() {
   const handleOpenBooking = (offer: FlightOffer) => {
     setBookingOffer(offer);
     setBookingSuccess(null);
+    setBookingError("");
     if (!passengerName && user) setPassengerName(user.name.toUpperCase());
     if (!passengerEmail && user) setPassengerEmail(user.email);
   };
@@ -431,6 +433,7 @@ export function MiTrevelApp() {
       setAuthError("Войдите или зарегистрируйтесь, чтобы отправить заявку.");
       return;
     }
+    setBookingError("");
     setBookingLoading(true);
 
     const fromObj =
@@ -460,10 +463,10 @@ export function MiTrevelApp() {
           departDate,
           returnDate,
           duration: bookingOffer.durationText[lang],
-          passengerName: passengerName || "ALISHER KARIMOV",
-          passengerPassport: passengerPassport || "FA 7654321",
-          passengerEmail: passengerEmail || user?.email || "client@mi-trevel.com",
-          passengerPhone: passengerPhone || "+998 90 123 45 67",
+          passengerName,
+          passengerPassport,
+          passengerEmail: passengerEmail || user.email,
+          passengerPhone,
           passengersCount: totalPassengers,
           cabinClass,
           priceUsd: totalUsd,
@@ -476,11 +479,11 @@ export function MiTrevelApp() {
         setBookingsList((prev) => [data.booking, ...prev]);
         setBookingSuccess(data.booking);
       } else {
-        setAuthError(data.error || "Не удалось отправить заявку");
-        setBookingOffer(null);
+        setBookingError(data.error || "Не удалось отправить заявку");
       }
     } catch (err) {
       console.error("Failed to create booking:", err);
+      setBookingError("Ошибка соединения. Заявка не отправлена.");
     } finally {
       setBookingLoading(false);
     }
@@ -2486,13 +2489,23 @@ export function MiTrevelApp() {
                   <ShieldCheck className="h-8 w-8" />
                 </div>
                 <h4 className="text-xl font-extrabold text-[#0D1B36]">
-                  {t.bookingSuccessTitle}
+                  {lang === "RU" ? "Заявка отправлена" : lang === "UZ" ? "So‘rov yuborildi" : lang === "KG" ? "Сурам жөнөтүлдү" : lang === "TJ" ? "Дархост фиристода шуд" : "Сұраныс жіберілді"}
                 </h4>
-                <p className="text-sm text-slate-500">{t.bookingSuccessSub}</p>
+                <p className="text-sm text-slate-500">
+                  {lang === "RU"
+                    ? "Это заявка, а не подтверждённый билет. Наличие мест и окончательную цену должен подтвердить поставщик."
+                    : lang === "UZ"
+                    ? "Bu tasdiqlangan chipta emas, so‘rovdir. Joy va yakuniy narx hamkor tomonidan tasdiqlanishi kerak."
+                    : lang === "KG"
+                    ? "Бул ырасталган билет эмес, өтүнмө. Орун жана акыркы баа өнөктөш тарабынан ырасталат."
+                    : lang === "TJ"
+                    ? "Ин дархост аст, на чиптаи тасдиқшуда. Ҷой ва нархи ниҳоиро шарик бояд тасдиқ кунад."
+                    : "Бұл расталған билет емес, өтінім. Орын мен соңғы бағаны серіктес растауы керек."}
+                </p>
 
                 <div className="rounded-2xl bg-slate-50 p-4 text-left border border-slate-200/80 space-y-1.5">
                   <div className="flex justify-between text-xs text-slate-400">
-                    <span>PNR / Код брони:</span>
+                    <span>{lang === "RU" ? "Номер заявки:" : lang === "UZ" ? "So‘rov raqami:" : lang === "KG" ? "Өтүнмө номери:" : lang === "TJ" ? "Рақами дархост:" : "Өтінім нөмірі:"}</span>
                     <span className="font-mono font-bold text-[#0066FF]">
                       {bookingSuccess.bookingCode}
                     </span>
@@ -2561,6 +2574,11 @@ export function MiTrevelApp() {
                   </div>
                 </div>
 
+                {bookingError && (
+                  <div className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">
+                    {bookingError}
+                  </div>
+                )}
                 <div>
                   <label className="block text-xs font-bold text-slate-600 mb-1">
                     {t.bookingPassengerName}
