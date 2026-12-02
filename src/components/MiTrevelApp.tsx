@@ -1854,7 +1854,10 @@ export function MiTrevelApp() {
 
               <button
                 type="button"
-                onClick={() => setCategory("tours")}
+                onClick={() => {
+                  setCategory("tours");
+                  setMobileShowResults(true);
+                }}
                 className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12.5px] font-bold transition cursor-pointer ${
                   category === "tours"
                     ? "bg-[#0066FF] text-white shadow-sm"
