@@ -1,83 +1,122 @@
 import { NextRequest, NextResponse } from "next/server";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { bookings } from "@/db/schema";
-import { desc, eq } from "drizzle-orm";
+import { getSessionUser } from "@/lib/auth-session";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const user = await getSessionUser(req);
+    if (!user) {
+      return NextResponse.json({ error: "Требуется вход в аккаунт" }, { status: 401 });
+    }
+
     const allBookings = await db
       .select()
       .from(bookings)
+      .where(eq(bookings.userId, user.id))
       .orderBy(desc(bookings.createdAt))
       .limit(50);
 
     return NextResponse.json({ bookings: allBookings });
   } catch (error) {
     console.error("GET /api/bookings error:", error);
-    return NextResponse.json({ bookings: [] });
+    return NextResponse.json({ error: "Не удалось загрузить бронирования" }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const bookingCode =
-      body.bookingCode ||
-      `MT-${Math.floor(10000 + Math.random() * 90000)}`;
+    const user = await getSessionUser(req);
+    if (!user) {
+      return NextResponse.json({ error: "Войдите в аккаунт, чтобы оформить заявку" }, { status: 401 });
+    }
 
+    const body = await req.json();
+    const passengerName = String(body.passengerName || "").trim();
+    const passengerPassport = String(body.passengerPassport || "").trim();
+    const passengerEmail = String(body.passengerEmail || user.email).trim().toLowerCase();
+    const passengerPhone = String(body.passengerPhone || user.phone || "").trim();
+
+    if (!passengerName || !passengerPassport || !passengerEmail || !passengerPhone) {
+      return NextResponse.json(
+        { error: "Заполните имя, паспорт, email и телефон пассажира" },
+        { status: 400 }
+      );
+    }
+
+    const bookingCode = `MT-${randomBookingCode()}`;
     const [created] = await db
       .insert(bookings)
       .values({
-        userId: body.userId ? Number(body.userId) : null,
+        userId: user.id,
         bookingCode,
-        category: body.category || "flights",
-        itemId: body.itemId || "fl-uz-1",
-        airline: body.airline || "Uzbekistan Airways",
-        fromCity: body.fromCity || "Санкт-Петербург",
-        fromCode: body.fromCode || "LED",
-        toCity: body.toCity || "Ташкент",
-        toCode: body.toCode || "TAS",
-        departTime: body.departTime || "21:50",
-        arriveTime: body.arriveTime || "05:40",
-        departDate: body.departDate || "12 дек. 2026",
-        returnDate: body.returnDate || "19 дек. 2026",
-        duration: body.duration || "4 ч 50 мин",
-        passengerName: body.passengerName || "IVAN IVANOV",
-        passengerPassport: body.passengerPassport || "AA 1234567",
-        passengerEmail: body.passengerEmail || "traveler@mi-trevel.com",
-        passengerPhone: body.passengerPhone || "+998 90 123 45 67",
-        passengersCount: Number(body.passengersCount) || 1,
-        cabinClass: body.cabinClass || "economy",
-        priceUsd: Number(body.priceUsd) || 180,
-        currency: body.currency || "USD",
-        formattedTotal: body.formattedTotal || "180 $",
-        status: "confirmed",
+        category: String(body.category || "flights").slice(0, 20),
+        itemId: String(body.itemId || "").slice(0, 100),
+        airline: String(body.airline || "").slice(0, 120),
+        fromCity: String(body.fromCity || "").slice(0, 120),
+        fromCode: String(body.fromCode || "").slice(0, 10),
+        toCity: String(body.toCity || "").slice(0, 120),
+        toCode: String(body.toCode || "").slice(0, 10),
+        departTime: String(body.departTime || "").slice(0, 20),
+        arriveTime: String(body.arriveTime || "").slice(0, 20),
+        departDate: String(body.departDate || "").slice(0, 40),
+        returnDate: String(body.returnDate || "").slice(0, 40),
+        duration: String(body.duration || "").slice(0, 60),
+        passengerName: passengerName.slice(0, 120),
+        passengerPassport: passengerPassport.slice(0, 40),
+        passengerEmail: passengerEmail.slice(0, 254),
+        passengerPhone: passengerPhone.slice(0, 30),
+        passengersCount: Math.max(1, Math.min(9, Number(body.passengersCount) || 1)),
+        cabinClass: String(body.cabinClass || "economy").slice(0, 20),
+        priceUsd: Math.max(0, Math.round(Number(body.priceUsd) || 0)),
+        currency: String(body.currency || "USD").slice(0, 5),
+        formattedTotal: String(body.formattedTotal || "").slice(0, 40),
+        // No airline or tour supplier is connected yet, so this is a request, not a confirmed ticket.
+        status: "pending",
       })
       .returning();
 
-    return NextResponse.json({ booking: created });
+    return NextResponse.json({ booking: created }, { status: 201 });
   } catch (error) {
     console.error("POST /api/bookings error:", error);
     return NextResponse.json(
-      { error: "Failed to create booking" },
+      { error: "Не удалось сохранить заявку" },
       { status: 500 }
     );
   }
 }
 
+function randomBookingCode(): string {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
 export async function DELETE(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url);
-    const id = searchParams.get("id");
-    if (!id) {
-      return NextResponse.json({ error: "Missing id" }, { status: 400 });
+    const user = await getSessionUser(req);
+    if (!user) {
+      return NextResponse.json({ error: "Требуется вход в аккаунт" }, { status: 401 });
     }
-    await db.delete(bookings).where(eq(bookings.id, Number(id)));
+
+    const { searchParams } = new URL(req.url);
+    const id = Number(searchParams.get("id"));
+    if (!Number.isInteger(id) || id <= 0) {
+      return NextResponse.json({ error: "Некорректный номер заявки" }, { status: 400 });
+    }
+
+    const deleted = await db
+      .delete(bookings)
+      .where(and(eq(bookings.id, id), eq(bookings.userId, user.id)))
+      .returning({ id: bookings.id });
+
+    if (deleted.length === 0) {
+      return NextResponse.json({ error: "Заявка не найдена" }, { status: 404 });
+    }
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("DELETE /api/bookings error:", error);
     return NextResponse.json(
-      { error: "Failed to delete booking" },
+      { error: "Не удалось удалить заявку" },
       { status: 500 }
     );
   }
