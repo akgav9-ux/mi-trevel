@@ -181,6 +181,13 @@ export function MiTrevelApp() {
   const [mobileShowResults, setMobileShowResults] = useState(false);
 
   const t = TRANSLATIONS[lang];
+  const demoNotice = {
+    RU: "Демо-предложения: цены и наличие мест не подтверждены поставщиком.",
+    UZ: "Demo takliflar: narxlar va joylar hamkor tomonidan tasdiqlanmagan.",
+    KG: "Демо сунуштар: баалар жана бош орундар өнөктөш тарабынан ырасталган эмес.",
+    TJ: "Пешниҳодҳои намоишӣ: нарх ва ҷойҳо аз ҷониби шарик тасдиқ нашудаанд.",
+    KZ: "Демо ұсыныстар: бағалар мен орындар серіктес тарапынан расталмаған.",
+  }[lang];
   const currentCurrencyObj =
     CURRENCIES.find((c) => c.code === currency) || CURRENCIES[0];
 
@@ -1468,6 +1475,9 @@ export function MiTrevelApp() {
             </div>
 
             {/* Flight Cards Stack */}
+            <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              {demoNotice}
+            </p>
             <div className="space-y-3.5">
               {activeOffers.map((offer) => {
                 const isFav = favoritesList.includes(offer.id);
@@ -2015,6 +2025,9 @@ export function MiTrevelApp() {
                   Скрыть
                 </button>
               </div>
+              <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                {demoNotice}
+              </p>
               <div className="space-y-2.5">
                 {activeOffers.slice(0, 4).map((offer) => (
                   <div
