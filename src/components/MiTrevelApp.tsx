@@ -119,7 +119,7 @@ function FlightDateCalendar({ selectedDate, onSelect, currency, lang }: {
   const selected = parseTravelDate(selectedDate);
   const locale = lang === "RU" ? "ru-RU" : lang === "UZ" ? "uz-UZ" : lang === "KG" ? "ky-KG" : lang === "TJ" ? "tg-TJ" : lang === "KZ" ? "kk-KZ" : "en-GB";
   const title = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(visibleMonth);
-  const weekdays = lang === "RU" ? ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"] : lang === "UZ-LATN" ? ["Du","Se","Cho","Pa","Ju","Sha","Ya"] : ["Mo","Tu","We","Th","Fr","Sa","Su"];
+  const weekdays = lang === "RU" ? ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"] : lang === "UZ" ? ["Du","Se","Cho","Pa","Ju","Sha","Ya"] : ["Mo","Tu","We","Th","Fr","Sa","Su"];
   const offset = (visibleMonth.getDay() + 6) % 7;
   const count = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0).getDate();
   const back = visibleMonth > firstMonth;
