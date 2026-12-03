@@ -12,6 +12,15 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ru">
+      <Script id="travelpayouts-white-label" strategy="afterInteractive">
+        {`(function () {
+          var script = document.createElement("script");
+          script.async = 1;
+          script.type = "module";
+          script.src = "https://tpscr.com/wl_web/main.js?wl_id=25426";
+          document.head.appendChild(script);
+        })();`}
+      </Script>
       <Script id="travelpayouts-drive" strategy="afterInteractive">
         {`(function () {
           var script = document.createElement("script");
