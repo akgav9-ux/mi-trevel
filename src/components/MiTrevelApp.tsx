@@ -1959,48 +1959,40 @@ export function MiTrevelApp() {
                       {t.whenLabel}
                     </div>
                     <div className="truncate text-[12px] font-bold text-[#0B1B36] mt-0.5">
-                      {t.dateRangeMobile}
+                      {departDate} – {returnDate}
                     </div>
                   </div>
                 </button>
 
                 {mobileDatePickerOpen && (
-                  <div className="absolute left-0 top-16 z-50 w-[min(340px,calc(100vw-36px))] rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl">
-                    <div className="mb-2 flex items-center justify-between">
-                      <div>
-                        <div className="text-sm font-semibold text-[#0B1B36]">Декабрь 2026</div>
-                        <div className="text-[10px] text-slate-400">Примерные демо-цены, не подтверждены поставщиком</div>
-                      </div>
-                      <button type="button" onClick={() => setMobileDatePickerOpen(false)} className="rounded-lg px-2 py-1 text-xs font-medium text-slate-500">Закрыть</button>
+                  <div className="absolute left-0 top-16 z-50 w-[min(350px,calc(100vw-32px))]">
+                    <div className="mb-2 grid grid-cols-2 gap-1 rounded-xl bg-white p-1 shadow-sm">
+                      <button type="button" onClick={() => setMobileCalendarTarget("depart")}
+                        className={"rounded-lg py-2 text-[10px] font-bold " + (mobileCalendarTarget === "depart" ? "bg-blue-50 text-[#1764D2]" : "text-slate-500")}>
+                        Туда: {departDate}
+                      </button>
+                      <button type="button" onClick={() => setMobileCalendarTarget("return")}
+                        className={"rounded-lg py-2 text-[10px] font-bold " + (mobileCalendarTarget === "return" ? "bg-blue-50 text-[#1764D2]" : "text-slate-500")}>
+                        Обратно: {returnDate}
+                      </button>
                     </div>
-                    <div className="grid grid-cols-7 gap-1">
-                      {["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map((day) => (
-                        <div key={day} className="py-1 text-center text-[10px] font-medium text-slate-400">{day}</div>
-                      ))}
-                      {Array.from({ length: 33 }, (_, index) => {
-                        const day = index < 2 ? 0 : index - 1;
-                        if (!day || day > 31) return <div key={index} />;
-                        const knownDate = AVAILABLE_DATES.find((item) => item.id === `${day}-dec`);
-                        const factor = knownDate?.factor ?? (0.94 + ((day * 7) % 13) / 100);
-                        const price = Math.round(180 * factor);
-                        const dateLabel = `${day} дек. 2026`;
-                        const selected = departDate === dateLabel;
-                        return (
-                          <button
-                            key={day}
-                            type="button"
-                            onClick={() => {
-                              setDepartDate(dateLabel);
-                              setMobileDatePickerOpen(false);
-                            }}
-                            className={`flex min-h-[48px] flex-col items-center justify-center rounded-lg border px-0.5 py-1 transition ${selected ? "border-[#1764D2] bg-blue-50 text-[#1764D2]" : "border-transparent hover:border-blue-100 hover:bg-blue-50"}`}
-                          >
-                            <span className={`text-[11px] ${selected ? "font-bold" : "font-medium text-slate-700"}`}>{day}</span>
-                            <span className="text-[8px] font-semibold leading-tight text-[#1764D2]">{formatMoney(price, currency)}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <FlightDateCalendar
+                      selectedDate={mobileCalendarTarget === "depart" ? departDate : returnDate}
+                      currency={currency}
+                      lang={lang}
+                      onSelect={(date) => {
+                        if (mobileCalendarTarget === "depart") {
+                          selectDepartDate(date);
+                          setMobileCalendarTarget("return");
+                        } else {
+                          selectReturnDate(date);
+                          setMobileDatePickerOpen(false);
+                          setMobileCalendarTarget("depart");
+                        }
+                      }}
+                    />
+                    <button type="button" onClick={() => setMobileDatePickerOpen(false)}
+                      className="mt-2 w-full rounded-xl bg-[#1764D2] py-2 text-xs font-semibold text-white">{t.doneBtn}</button>
                   </div>
                 )}
               </div>
