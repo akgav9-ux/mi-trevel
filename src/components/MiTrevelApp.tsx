@@ -1034,7 +1034,7 @@ export function MiTrevelApp() {
                     <FlightDateCalendar selectedDate={returnDate} currency={currency} lang={lang}
                       onSelect={(date) => { selectReturnDate(date); setReturnPickerOpen(false); }} />
                   </div>
-                )}}
+                )}
               </div>
 
               {/* Field 5: Passengers & Class (1 пассажир / Эконом) */}
