@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -11,20 +12,15 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ru">
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function () {
-              var script = document.createElement("script");
-              script.async = 1;
-              script.setAttribute("data-cmp-ab", "2");
-              script.src = "https://emrldco.com/NjEwOTk2.js?t=610996";
-              document.head.appendChild(script);
-            })();`,
-          }}
-        />
-      </head>
-      <body className="bg-[#EEF4FC] text-[#0D1B36] antialiased">
+      <Script id="travelpayouts-drive" strategy="afterInteractive">
+        {`(function () {
+          var script = document.createElement("script");
+          script.async = 1;
+          script.setAttribute("data-cmp-ab", "2");
+          script.src = "https://emrldco.com/NjEwOTk2.js?t=610996";
+          document.head.appendChild(script);
+        })();`}
+      </Script>      <body className="bg-[#EEF4FC] text-[#0D1B36] antialiased">
         {children}
       </body>
     </html>
