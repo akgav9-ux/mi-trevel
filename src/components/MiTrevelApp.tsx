@@ -1823,13 +1823,13 @@ export function MiTrevelApp() {
           </div>
 
           {/* Mobile Search Card (Frosted White Rounded-3xl Card) */}
-          <div className="relative z-20 mx-4 rounded-[26px] bg-white/95 backdrop-blur-md p-3.5 shadow-xl shadow-blue-900/10 border border-white">
+          <div className="relative z-20 mx-3.5 rounded-[22px] border border-white/90 bg-white/95 p-3 shadow-[0_12px_34px_rgba(20,67,125,0.10)] backdrop-blur-md">
             {/* 3 Category Tabs inside Card */}
             <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[#F2F6FC] p-1">
               <button
                 type="button"
                 onClick={() => setCategory("flights")}
-                className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12.5px] font-bold transition cursor-pointer ${
+                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11.5px] font-bold transition cursor-pointer ${
                   category === "flights"
                     ? "bg-[#0066FF] text-white shadow-sm"
                     : "text-[#1A2B4C]"
@@ -1842,7 +1842,7 @@ export function MiTrevelApp() {
               <button
                 type="button"
                 onClick={() => setCategory("trains")}
-                className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12.5px] font-bold transition cursor-pointer ${
+                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11.5px] font-bold transition cursor-pointer ${
                   category === "trains"
                     ? "bg-[#0066FF] text-white shadow-sm"
                     : "text-[#1A2B4C]"
@@ -1858,7 +1858,7 @@ export function MiTrevelApp() {
                   setCategory("tours");
                   setMobileShowResults(true);
                 }}
-                className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12.5px] font-bold transition cursor-pointer ${
+                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11.5px] font-bold transition cursor-pointer ${
                   category === "tours"
                     ? "bg-[#0066FF] text-white shadow-sm"
                     : "text-[#1A2B4C]"
@@ -1869,8 +1869,8 @@ export function MiTrevelApp() {
               </button>
             </div>
 
-            {/* From (Ташкент TAS) & To (Стамбул IST) Side-by-Side with Center Swap Circle */}
-            <div className="relative mt-3 flex flex-col items-stretch gap-1.5">
+            {/* Compact route selector: two destinations with a floating swap control */}
+            <div className="relative mt-2.5 grid grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)] items-center gap-1.5">
               <CityAutocomplete
                 valueCode={mobileFromCode}
                 onSelect={(airport: AirportCity) =>
@@ -1881,7 +1881,6 @@ export function MiTrevelApp() {
                 label={t.fromPlaceholder}
               />
 
-              {/* Center Overlapping Swap Button */}
               <button
                 type="button"
                 onClick={() => {
@@ -1890,9 +1889,9 @@ export function MiTrevelApp() {
                   setMobileToCode(temp);
                 }}
                 aria-label={lang === "RU" ? "Поменять города местами" : "Swap cities"}
-                className="z-10 mx-auto -my-1 flex h-9 w-9 shrink-0 rotate-90 items-center justify-center rounded-full bg-white text-[#0066FF] shadow-md border border-blue-100 hover:scale-105 transition cursor-pointer"
+                className="z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#D8E6FA] bg-white text-[#1764C0] shadow-[0_3px_10px_rgba(22,76,140,0.10)] transition hover:scale-105 active:scale-95 cursor-pointer"
               >
-                <ArrowLeftRight className="h-4 w-4" />
+                <ArrowLeftRight className="h-3.5 w-3.5" />
               </button>
 
               <CityAutocomplete
@@ -1907,7 +1906,7 @@ export function MiTrevelApp() {
             </div>
 
             {/* Date & Passengers Row */}
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
               {/* Когда: 12 дек. – 19 дек. */}
               <div className="relative">
                 <button
@@ -1916,14 +1915,14 @@ export function MiTrevelApp() {
                     setMobileDatePickerOpen((o) => !o);
                     setMobilePassengerOpen(false);
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-2xl bg-[#F4F8FF] border border-[#E2ECFF] px-3 py-2.5 text-left cursor-pointer"
+                  className="flex w-full items-center gap-2.5 rounded-xl border border-[#E2ECFF] bg-[#F6F9FE] px-2.5 py-2 text-left cursor-pointer"
                 >
-                  <Calendar className="h-5 w-5 text-[#1A2B4C] shrink-0" />
+                  <Calendar className="h-4 w-4 text-[#527096] shrink-0" />
                   <div className="min-w-0">
                     <div className="text-[11px] font-medium text-slate-400 leading-tight">
                       {t.whenLabel}
                     </div>
-                    <div className="truncate text-[13px] font-bold text-[#0B1B36] mt-0.5">
+                    <div className="truncate text-[12px] font-bold text-[#0B1B36] mt-0.5">
                       {t.dateRangeMobile}
                     </div>
                   </div>
@@ -2015,7 +2014,7 @@ export function MiTrevelApp() {
             <button
               type="button"
               onClick={() => setMobileShowResults(true)}
-              className="mt-3 flex h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0066FF] text-[15px] font-bold text-white shadow-md shadow-blue-600/30 hover:bg-[#0055D4] active:scale-[0.99] transition cursor-pointer"
+              className="mt-2.5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1764D2] to-[#0066FF] text-[13px] font-bold text-white shadow-[0_6px_16px_rgba(0,102,255,0.22)] transition hover:brightness-105 active:scale-[0.99] cursor-pointer"
             >
               <Search className="h-4 w-4" />
               <span>{t.searchBtn}</span>
