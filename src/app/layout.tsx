@@ -12,12 +12,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ru">
-      <Script id="travelpayouts-drive" strategy="afterInteractive">
+      <Script id="travelpayouts-drive" strategy="afterInteractive" data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2" nowprocket>
         {`(function () {
           var script = document.createElement("script");
           script.async = 1;
           script.setAttribute("data-cmp-ab", "2");
-          script.src = "https://emrldco.com/NjEwOTk2.js?t=610996";
+          script.src = "https://emrldco.com/NjExMDY4.js?t=611068";
           document.head.appendChild(script);
         })();`}
       </Script>
