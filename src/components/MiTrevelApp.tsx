@@ -1100,6 +1100,12 @@ export function AsiyaAirApp() {
         </div>
       </div>
 
+      {/* Travelpayouts live metasearch widget */}
+      <section className="mx-auto mt-5 w-full max-w-[1240px] px-6">
+        <div id="tpwl-search"></div>
+        <div id="tpwl-tickets" className="mt-4"></div>
+      </section>
+
       {/* MAIN CONTENT: LEFT SIDEBAR FILTERS + RIGHT RESULTS LIST */}
       <main className="mx-auto mt-2 max-w-[1240px] px-6">
         <div className="flex flex-col lg:flex-row items-start gap-6">
@@ -1943,6 +1949,12 @@ export function AsiyaAirApp() {
               <span>{t.searchBtn}</span>
             </button>
           </div>
+
+          {/* Travelpayouts live metasearch widget */}
+          <section className="relative z-20 mx-3.5 mt-4 rounded-2xl bg-white p-3 shadow-sm">
+            <div id="tpwl-search"></div>
+            <div id="tpwl-tickets" className="mt-4"></div>
+          </section>
 
           {/* 3 Quick Action Pills (Следить за ценой, График цен, Избранное) */}
           <div className="mt-3.5 grid grid-cols-3 gap-2 px-4">
