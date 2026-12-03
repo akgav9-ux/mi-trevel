@@ -27,6 +27,8 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Globe,
   Heart,
   Home,
@@ -87,6 +89,69 @@ const AVAILABLE_DATES = [
   { id: "25-dec", ru: "25 дек. 2026", short: "25 дек.", factor: 1.25 },
 ];
 
+
+const RU_MONTHS = ["янв.", "фев.", "мар.", "апр.", "май", "июн.", "июл.", "авг.", "сен.", "окт.", "ноя.", "дек."];
+const RU_MONTH_LOOKUP: Record<string, number> = { янв: 0, фев: 1, мар: 2, апр: 3, май: 4, июн: 5, июл: 6, авг: 7, сен: 8, окт: 9, ноя: 10, дек: 11 };
+
+function parseTravelDate(value: string): Date | null {
+  const match = value.match(/^(\d{1,2})\s+([а-яё]+)\.?\s+(\d{4})$/i);
+  if (!match) return null;
+  const month = RU_MONTH_LOOKUP[match[2].toLowerCase()];
+  return month === undefined ? null : new Date(Number(match[3]), month, Number(match[1]));
+}
+
+function formatTravelDate(date: Date): string {
+  return date.getDate() + " " + RU_MONTHS[date.getMonth()] + " " + date.getFullYear();
+}
+
+function FlightDateCalendar({ selectedDate, onSelect, currency, lang }: {
+  selectedDate: string; onSelect: (date: string) => void; currency: CurrencyCode; lang: LanguageCode;
+}) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const firstMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const lastMonth = new Date(today.getFullYear(), today.getMonth() + 4, 1);
+  const [visibleMonth, setVisibleMonth] = useState(() => {
+    const selected = parseTravelDate(selectedDate);
+    const start = selected && selected >= today ? selected : today;
+    return new Date(start.getFullYear(), start.getMonth(), 1);
+  });
+  const selected = parseTravelDate(selectedDate);
+  const locale = lang === "RU" ? "ru-RU" : lang === "UZ" ? "uz-UZ" : lang === "KG" ? "ky-KG" : lang === "TJ" ? "tg-TJ" : lang === "KZ" ? "kk-KZ" : "en-GB";
+  const title = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(visibleMonth);
+  const weekdays = lang === "RU" ? ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"] : lang === "UZ" ? ["Du","Se","Cho","Pa","Ju","Sha","Ya"] : ["Mo","Tu","We","Th","Fr","Sa","Su"];
+  const offset = (visibleMonth.getDay() + 6) % 7;
+  const count = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0).getDate();
+  const back = visibleMonth > firstMonth;
+  const forward = visibleMonth < lastMonth;
+  return (
+    <div className="w-full rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <button type="button" aria-label="Предыдущий месяц" disabled={!back} onClick={() => setVisibleMonth(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1))} className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
+        <div className="text-sm font-bold capitalize text-[#0B1B36]">{title}</div>
+        <button type="button" aria-label="Следующий месяц" disabled={!forward} onClick={() => setVisibleMonth(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1))} className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+      </div>
+      <div className="mb-1 text-center text-[10px] text-slate-400">Демо-цены ориентировочные, не подтверждены поставщиком</div>
+      <div className="grid grid-cols-7 gap-1">
+        {weekdays.map((day) => <div key={day} className="py-1 text-center text-[10px] font-semibold text-slate-400">{day}</div>)}
+        {Array.from({ length: offset }, (_, i) => <div key={"blank-" + i} />)}
+        {Array.from({ length: count }, (_, i) => {
+          const date = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), i + 1);
+          const past = date < today;
+          const active = !!selected && date.toDateString() === selected.toDateString();
+          const seed = (date.getFullYear() * 13 + (date.getMonth() + 1) * 7 + date.getDate() * 3) % 17;
+          const known = date.getFullYear() === 2026 && date.getMonth() === 11 ? AVAILABLE_DATES.find((item) => item.id === (i + 1) + "-dec") : undefined;
+          const price = Math.round(180 * (known?.factor ?? (0.92 + seed / 100)));
+          return <button key={date.toISOString()} type="button" disabled={past} onClick={() => onSelect(formatTravelDate(date))} className={"flex min-h-[47px] min-w-0 flex-col items-center justify-center rounded-lg border px-0.5 py-1 transition disabled:cursor-not-allowed disabled:opacity-25 " + (active ? "border-[#1764D2] bg-blue-50 text-[#1764D2]" : "border-transparent hover:border-blue-100 hover:bg-blue-50")}>
+            <span className={"text-[11px] " + (active ? "font-bold" : "font-medium text-slate-700")}>{i + 1}</span>
+            <span className="text-[8px] font-semibold leading-tight text-[#1764D2]">{formatMoney(price, currency)}</span>
+          </button>;
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function MiTrevelApp() {
   // Language & Currency State
   const [lang, setLang] = useState<LanguageCode>("RU");
@@ -115,6 +180,7 @@ export function MiTrevelApp() {
   const [departPickerOpen, setDepartPickerOpen] = useState(false);
   const [returnPickerOpen, setReturnPickerOpen] = useState(false);
   const [mobileDatePickerOpen, setMobileDatePickerOpen] = useState(false);
+  const [mobileCalendarTarget, setMobileCalendarTarget] = useState<"depart" | "return">("depart");
 
   const [adults, setAdults] = useState<number>(1);
   const [childrenCount, setChildrenCount] = useState<number>(0);
@@ -266,6 +332,12 @@ export function MiTrevelApp() {
   }, []);
 
   const totalPassengers = adults + childrenCount + infants;
+
+  const changeAdults = (next: number) => { const safe = Math.max(1, Math.min(9 - childrenCount - infants, next)); setAdults(safe); if (infants > safe) setInfants(safe); };
+  const changeChildren = (next: number) => setChildrenCount(Math.max(0, Math.min(6, 9 - adults - infants, next)));
+  const changeInfants = (next: number) => setInfants(Math.max(0, Math.min(4, adults, 9 - adults - childrenCount, next)));
+  const selectDepartDate = (date: string) => { setDepartDate(date); const next = parseTravelDate(date); const back = parseTravelDate(returnDate); if (next && back && back < next) setReturnDate(date); };
+  const selectReturnDate = (date: string) => { const next = parseTravelDate(date); const outbound = parseTravelDate(departDate); if (next && outbound && next < outbound) setDepartDate(date); setReturnDate(date); };
 
   const cabinMultiplier =
     cabinClass === "business" ? 1.8 : cabinClass === "first" ? 2.6 : 1;
@@ -928,27 +1000,9 @@ export function MiTrevelApp() {
                 </button>
 
                 {departPickerOpen && (
-                  <div className="absolute left-0 top-[60px] z-50 w-56 rounded-2xl bg-white p-2 shadow-xl border border-slate-200">
-                    {AVAILABLE_DATES.map((d) => (
-                      <button
-                        key={d.id}
-                        type="button"
-                        onClick={() => {
-                          setDepartDate(d.ru);
-                          setDepartPickerOpen(false);
-                        }}
-                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition cursor-pointer ${
-                          departDate === d.ru
-                            ? "bg-blue-50 text-[#0066FF] font-bold"
-                            : "hover:bg-slate-50 text-slate-700"
-                        }`}
-                      >
-                        <span>{d.ru}</span>
-                        <span className="text-xs text-slate-400">
-                          {formatMoney(Math.round(180 * d.factor), currency)}
-                        </span>
-                      </button>
-                    ))}
+                  <div className="absolute left-0 top-[60px] z-50 w-[min(350px,calc(100vw-32px))]">
+                    <FlightDateCalendar selectedDate={departDate} currency={currency} lang={lang}
+                      onSelect={(date) => { selectDepartDate(date); setDepartPickerOpen(false); }} />
                   </div>
                 )}
               </div>
@@ -976,27 +1030,9 @@ export function MiTrevelApp() {
                 </button>
 
                 {returnPickerOpen && (
-                  <div className="absolute left-0 top-[60px] z-50 w-56 rounded-2xl bg-white p-2 shadow-xl border border-slate-200">
-                    {AVAILABLE_DATES.map((d) => (
-                      <button
-                        key={d.id}
-                        type="button"
-                        onClick={() => {
-                          setReturnDate(d.ru);
-                          setReturnPickerOpen(false);
-                        }}
-                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition cursor-pointer ${
-                          returnDate === d.ru
-                            ? "bg-blue-50 text-[#0066FF] font-bold"
-                            : "hover:bg-slate-50 text-slate-700"
-                        }`}
-                      >
-                        <span>{d.ru}</span>
-                        {returnDate === d.ru && (
-                          <Check className="h-4 w-4 text-[#0066FF]" />
-                        )}
-                      </button>
-                    ))}
+                  <div className="absolute left-0 top-[60px] z-50 w-[min(350px,calc(100vw-32px))]">
+                    <FlightDateCalendar selectedDate={returnDate} currency={currency} lang={lang}
+                      onSelect={(date) => { selectReturnDate(date); setReturnPickerOpen(false); }} />
                   </div>
                 )}
               </div>
@@ -1040,7 +1076,7 @@ export function MiTrevelApp() {
                       <div className="flex items-center gap-2.5">
                         <button
                           type="button"
-                          onClick={() => setAdults((a) => Math.max(1, a - 1))}
+                          onClick={() => changeAdults(adults - 1)}
                           className="h-7 w-7 rounded-full bg-slate-100 font-bold text-slate-700 hover:bg-blue-100"
                         >
                           -
@@ -1050,7 +1086,7 @@ export function MiTrevelApp() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => setAdults((a) => Math.min(9, a + 1))}
+                          onClick={() => changeAdults(adults + 1)}
                           className="h-7 w-7 rounded-full bg-slate-100 font-bold text-slate-700 hover:bg-blue-100"
                         >
                           +
@@ -1067,7 +1103,7 @@ export function MiTrevelApp() {
                         <button
                           type="button"
                           onClick={() =>
-                            setChildrenCount((c) => Math.max(0, c - 1))
+                            changeChildren(childrenCount - 1)
                           }
                           className="h-7 w-7 rounded-full bg-slate-100 font-bold text-slate-700 hover:bg-blue-100"
                         >
@@ -1079,7 +1115,7 @@ export function MiTrevelApp() {
                         <button
                           type="button"
                           onClick={() =>
-                            setChildrenCount((c) => Math.min(6, c + 1))
+                            changeChildren(childrenCount + 1)
                           }
                           className="h-7 w-7 rounded-full bg-slate-100 font-bold text-slate-700 hover:bg-blue-100"
                         >
@@ -1096,7 +1132,7 @@ export function MiTrevelApp() {
                       <div className="flex items-center gap-2.5">
                         <button
                           type="button"
-                          onClick={() => setInfants((i) => Math.max(0, i - 1))}
+                          onClick={() => changeInfants(infants - 1)}
                           className="h-7 w-7 rounded-full bg-slate-100 font-bold text-slate-700 hover:bg-blue-100"
                         >
                           -
@@ -1106,7 +1142,7 @@ export function MiTrevelApp() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => setInfants((i) => Math.min(4, i + 1))}
+                          onClick={() => changeInfants(infants + 1)}
                           className="h-7 w-7 rounded-full bg-slate-100 font-bold text-slate-700 hover:bg-blue-100"
                         >
                           +
@@ -1923,48 +1959,40 @@ export function MiTrevelApp() {
                       {t.whenLabel}
                     </div>
                     <div className="truncate text-[12px] font-bold text-[#0B1B36] mt-0.5">
-                      {t.dateRangeMobile}
+                      {departDate} – {returnDate}
                     </div>
                   </div>
                 </button>
 
                 {mobileDatePickerOpen && (
-                  <div className="absolute left-0 top-16 z-50 w-[min(340px,calc(100vw-36px))] rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl">
-                    <div className="mb-2 flex items-center justify-between">
-                      <div>
-                        <div className="text-sm font-semibold text-[#0B1B36]">Декабрь 2026</div>
-                        <div className="text-[10px] text-slate-400">Примерные демо-цены, не подтверждены поставщиком</div>
-                      </div>
-                      <button type="button" onClick={() => setMobileDatePickerOpen(false)} className="rounded-lg px-2 py-1 text-xs font-medium text-slate-500">Закрыть</button>
+                  <div className="absolute left-0 top-16 z-50 w-[min(350px,calc(100vw-32px))]">
+                    <div className="mb-2 grid grid-cols-2 gap-1 rounded-xl bg-white p-1 shadow-sm">
+                      <button type="button" onClick={() => setMobileCalendarTarget("depart")}
+                        className={"rounded-lg py-2 text-[10px] font-bold " + (mobileCalendarTarget === "depart" ? "bg-blue-50 text-[#1764D2]" : "text-slate-500")}>
+                        Туда: {departDate}
+                      </button>
+                      <button type="button" onClick={() => setMobileCalendarTarget("return")}
+                        className={"rounded-lg py-2 text-[10px] font-bold " + (mobileCalendarTarget === "return" ? "bg-blue-50 text-[#1764D2]" : "text-slate-500")}>
+                        Обратно: {returnDate}
+                      </button>
                     </div>
-                    <div className="grid grid-cols-7 gap-1">
-                      {["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map((day) => (
-                        <div key={day} className="py-1 text-center text-[10px] font-medium text-slate-400">{day}</div>
-                      ))}
-                      {Array.from({ length: 33 }, (_, index) => {
-                        const day = index < 2 ? 0 : index - 1;
-                        if (!day || day > 31) return <div key={index} />;
-                        const knownDate = AVAILABLE_DATES.find((item) => item.id === `${day}-dec`);
-                        const factor = knownDate?.factor ?? (0.94 + ((day * 7) % 13) / 100);
-                        const price = Math.round(180 * factor);
-                        const dateLabel = `${day} дек. 2026`;
-                        const selected = departDate === dateLabel;
-                        return (
-                          <button
-                            key={day}
-                            type="button"
-                            onClick={() => {
-                              setDepartDate(dateLabel);
-                              setMobileDatePickerOpen(false);
-                            }}
-                            className={`flex min-h-[48px] flex-col items-center justify-center rounded-lg border px-0.5 py-1 transition ${selected ? "border-[#1764D2] bg-blue-50 text-[#1764D2]" : "border-transparent hover:border-blue-100 hover:bg-blue-50"}`}
-                          >
-                            <span className={`text-[11px] ${selected ? "font-bold" : "font-medium text-slate-700"}`}>{day}</span>
-                            <span className="text-[8px] font-semibold leading-tight text-[#1764D2]">{formatMoney(price, currency)}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <FlightDateCalendar
+                      selectedDate={mobileCalendarTarget === "depart" ? departDate : returnDate}
+                      currency={currency}
+                      lang={lang}
+                      onSelect={(date) => {
+                        if (mobileCalendarTarget === "depart") {
+                          selectDepartDate(date);
+                          setMobileCalendarTarget("return");
+                        } else {
+                          selectReturnDate(date);
+                          setMobileDatePickerOpen(false);
+                          setMobileCalendarTarget("depart");
+                        }
+                      }}
+                    />
+                    <button type="button" onClick={() => setMobileDatePickerOpen(false)}
+                      className="mt-2 w-full rounded-xl bg-[#1764D2] py-2 text-xs font-semibold text-white">{t.doneBtn}</button>
                   </div>
                 )}
               </div>
@@ -1986,7 +2014,10 @@ export function MiTrevelApp() {
                         {t.passengersLabel}
                       </div>
                       <div className="truncate text-[11px] font-semibold text-[#0B1B36] mt-0.5">
-                        {adults} {t.adultsLabel} · {childrenCount} {t.childrenLabel}
+                        {totalPassengers} {totalPassengers === 1 ? t.passengerSingular : t.passengersPlural}
+                      </div>
+                      <div className="truncate text-[10px] font-medium text-slate-500">
+                        {adults} {t.adultsLabel} · {childrenCount} {t.childrenLabel} · {infants} {t.infantsLabel}
                       </div>
                       <div className="truncate text-[10px] font-medium text-slate-500">
                         {cabinLabel}
@@ -1999,9 +2030,9 @@ export function MiTrevelApp() {
                 {mobilePassengerOpen && (
                   <div className="absolute right-0 top-16 z-50 w-[min(290px,calc(100vw-36px))] rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xl">
                     {([
-                      { label: t.adultsLabel, value: adults, change: (next: number) => setAdults(Math.max(1, Math.min(9, next))) },
-                      { label: t.childrenLabel, value: childrenCount, change: (next: number) => setChildrenCount(Math.max(0, Math.min(6, next))) },
-                      { label: t.infantsLabel, value: infants, change: (next: number) => setInfants(Math.max(0, Math.min(adults, next))) },
+                      { label: t.adultsLabel, value: adults, change: changeAdults },
+                      { label: t.childrenLabel, value: childrenCount, change: changeChildren },
+                      { label: t.infantsLabel, value: infants, change: changeInfants },
                     ]).map((item, index) => (
                       <div key={item.label} className={`flex items-center justify-between py-2 ${index ? "border-t border-slate-100" : ""}`}>
                         <span className="text-xs font-medium text-slate-700">{item.label}</span>
