@@ -1004,7 +1004,7 @@ export function MiTrevelApp() {
                     <FlightDateCalendar selectedDate={departDate} currency={currency} lang={lang}
                       onSelect={(date) => { selectDepartDate(date); setDepartPickerOpen(false); }} />
                   </div>
-                )}}
+                )}
               </div>
 
               {/* Field 4: Return (Обратно 19 дек. 2026) */}
@@ -2014,7 +2014,10 @@ export function MiTrevelApp() {
                         {t.passengersLabel}
                       </div>
                       <div className="truncate text-[11px] font-semibold text-[#0B1B36] mt-0.5">
-                        {adults} {t.adultsLabel} · {childrenCount} {t.childrenLabel}
+                        {totalPassengers} {totalPassengers === 1 ? t.passengerSingular : t.passengersPlural}
+                      </div>
+                      <div className="truncate text-[10px] font-medium text-slate-500">
+                        {adults} {t.adultsLabel} · {childrenCount} {t.childrenLabel} · {infants} {t.infantsLabel}
                       </div>
                       <div className="truncate text-[10px] font-medium text-slate-500">
                         {cabinLabel}
