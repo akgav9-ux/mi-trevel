@@ -1,58 +1,13 @@
-import { pgTable, serial, text, integer, timestamp } from "drizzle-orm/pg-core";
-
+import { pgTable, serial, text, integer, timestamp, boolean } from "drizzle-orm/pg-core";
+export const agencies = pgTable("agencies", { id: serial("id").primaryKey(), name: text("name").notNull(), ownerUserId: integer("owner_user_id").notNull(), createdAt: timestamp("created_at").defaultNow().notNull() });
 export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  phone: text("phone").default(""),
-  passwordHash: text("password_hash").notNull(),
-  preferredLanguage: text("preferred_language").default("RU").notNull(),
-  preferredCurrency: text("preferred_currency").default("USD").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+ id: serial("id").primaryKey(), name: text("name").notNull(), email: text("email").notNull().unique(), phone: text("phone").default(""), passwordHash: text("password_hash").notNull(),
+ preferredLanguage: text("preferred_language").default("RU").notNull(), preferredCurrency: text("preferred_currency").default("RUB").notNull(),
+ agencyId: integer("agency_id"), role: text("role").default("customer").notNull(), isActive: boolean("is_active").default(true).notNull(),
+ createdAt: timestamp("created_at").defaultNow().notNull(),
 });
-
-export const bookings = pgTable("bookings", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id"),
-  bookingCode: text("booking_code").notNull(),
-  category: text("category").notNull().default("flights"),
-  itemId: text("item_id").notNull(),
-  airline: text("airline").notNull(),
-  fromCity: text("from_city").notNull(),
-  fromCode: text("from_code").notNull(),
-  toCity: text("to_city").notNull(),
-  toCode: text("to_code").notNull(),
-  departTime: text("depart_time").notNull(),
-  arriveTime: text("arrive_time").notNull(),
-  departDate: text("depart_date").notNull(),
-  returnDate: text("return_date").default(""),
-  duration: text("duration").notNull(),
-  passengerName: text("passenger_name").notNull(),
-  passengerPassport: text("passenger_passport").notNull(),
-  passengerEmail: text("passenger_email").notNull(),
-  passengerPhone: text("passenger_phone").notNull(),
-  passengersCount: integer("passengers_count").notNull().default(1),
-  cabinClass: text("cabin_class").notNull().default("economy"),
-  priceUsd: integer("price_usd").notNull(),
-  currency: text("currency").notNull().default("USD"),
-  formattedTotal: text("formatted_total").notNull(),
-  status: text("status").notNull().default("confirmed"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
-export const favorites = pgTable("favorites", {
-  id: serial("id").primaryKey(),
-  sessionKey: text("session_key").notNull(),
-  itemType: text("item_type").notNull(),
-  itemId: text("item_id").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
-export const priceAlerts = pgTable("price_alerts", {
-  id: serial("id").primaryKey(),
-  email: text("email").notNull(),
-  fromCode: text("from_code").notNull(),
-  toCode: text("to_code").notNull(),
-  targetPriceUsd: integer("target_price_usd").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+export const staffInvitations = pgTable("staff_invitations", { id: serial("id").primaryKey(), agencyId: integer("agency_id").notNull(), email: text("email").notNull(), role: text("role").notNull(), tokenHash: text("token_hash").notNull().unique(), invitedBy: integer("invited_by").notNull(), expiresAt: timestamp("expires_at").notNull(), acceptedAt: timestamp("accepted_at"), createdAt: timestamp("created_at").defaultNow().notNull() });
+export const auditLogs = pgTable("audit_logs", { id: serial("id").primaryKey(), agencyId: integer("agency_id").notNull(), actorUserId: integer("actor_user_id").notNull(), action: text("action").notNull(), targetUserId: integer("target_user_id"), details: text("details").default("").notNull(), createdAt: timestamp("created_at").defaultNow().notNull() });
+export const bookings = pgTable("bookings", { id: serial("id").primaryKey(), userId: integer("user_id"), bookingCode: text("booking_code").notNull(), category: text("category").notNull().default("flights"), itemId: text("item_id").notNull(), airline: text("airline").notNull(), fromCity: text("from_city").notNull(), fromCode: text("from_code").notNull(), toCity: text("to_city").notNull(), toCode: text("to_code").notNull(), departTime: text("depart_time").notNull(), arriveTime: text("arrive_time").notNull(), departDate: text("depart_date").notNull(), returnDate: text("return_date").default(""), duration: text("duration").notNull(), passengerName: text("passenger_name").notNull(), passengerPassport: text("passenger_passport").notNull(), passengerEmail: text("passenger_email").notNull(), passengerPhone: text("passenger_phone").notNull(), passengersCount: integer("passengers_count").notNull().default(1), cabinClass: text("cabin_class").notNull().default("economy"), priceUsd: integer("price_usd").notNull(), currency: text("currency").notNull().default("USD"), formattedTotal: text("formatted_total").notNull(), status: text("status").notNull().default("confirmed"), createdAt: timestamp("created_at").defaultNow().notNull() });
+export const favorites = pgTable("favorites", { id: serial("id").primaryKey(), sessionKey: text("session_key").notNull(), itemType: text("item_type").notNull(), itemId: text("item_id").notNull(), createdAt: timestamp("created_at").defaultNow().notNull() });
+export const priceAlerts = pgTable("price_alerts", { id: serial("id").primaryKey(), email: text("email").notNull(), fromCode: text("from_code").notNull(), toCode: text("to_code").notNull(), targetPriceUsd: integer("target_price_usd").notNull(), createdAt: timestamp("created_at").defaultNow().notNull() });
