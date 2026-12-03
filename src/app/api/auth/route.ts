@@ -214,6 +214,9 @@ export async function POST(req: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: "Неверный email или пароль" }, { status: 401 });
     }
+    if (!user.isActive) {
+      return NextResponse.json({ error: "Доступ к аккаунту отключён. Обратитесь к владельцу агентства." }, { status: 403 });
+    }
 
     const verification = verifyPassword(suppliedPassword, user.passwordHash);
     if (!verification.valid) {
