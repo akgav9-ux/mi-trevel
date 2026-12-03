@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "mi-trevel — Путешествуйте без границ | Авиабилеты, ЖД-билеты, Туры",
+  title: "ASIYA AIR — Путешествуйте без границ | Авиабилеты и путешествия",
   description:
     "Лучшие предложения на авиабилеты, ж/д билеты и туры на русском, узбекском, кыргызском, таджикском и казахском языках.",
 };
