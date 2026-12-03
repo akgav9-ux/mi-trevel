@@ -687,15 +687,11 @@ export function AsiyaAirApp() {
             }}
             className="flex items-center gap-2.5 text-left group cursor-pointer"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0066FF] text-white shadow-md shadow-blue-500/25 transition group-hover:scale-105">
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5 -translate-x-0.5 translate-y-0.5"
-                fill="currentColor"
-              >
-                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-              </svg>
-            </div>
+            <img
+              src="/asiya-air-icon.svg"
+              alt="ASIYA AIR"
+              className="h-10 w-10 rounded-full object-cover shadow-md shadow-violet-500/25 transition group-hover:scale-105"
+            />
             <span className="text-[24px] font-extrabold tracking-tight text-[#0D1B36]">
               ASIYA AIR
             </span>
@@ -1595,15 +1591,11 @@ export function AsiyaAirApp() {
               }}
               className="flex items-center gap-2.5 cursor-pointer"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0066FF] text-white shadow-md shadow-blue-500/30">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-4 w-4 -translate-x-0.5 translate-y-0.5"
-                  fill="currentColor"
-                >
-                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-                </svg>
-              </div>
+              <img
+                src="/asiya-air-icon.svg"
+                alt="ASIYA AIR"
+                className="h-9 w-9 rounded-full object-cover shadow-md shadow-violet-500/30"
+              />
               <span className="text-[22px] font-extrabold tracking-tight text-[#0B1832]">
                 ASIYA AIR
               </span>
