@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="badge" x1="25" y1="20" x2="225" y2="238" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#792BFF"/><stop offset=".48" stop-color="#3520D8"/><stop offset="1" stop-color="#071A78"/>
+    </linearGradient>
+    <linearGradient id="earth" x1="75" y1="52" x2="177" y2="205" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A99BFF"/><stop offset=".48" stop-color="#4B52E9"/><stop offset="1" stop-color="#142B9C"/>
+    </linearGradient>
+    <linearGradient id="plane" x1="80" y1="82" x2="193" y2="168" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF"/><stop offset="1" stop-color="#D8D6FF"/>
+    </linearGradient>
+    <filter id="shadow" x="35" y="35" width="190" height="190" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+  <circle cx="128" cy="128" r="124" fill="url(#badge)"/>
+  <circle cx="128" cy="128" r="100" fill="url(#earth)" stroke="#C9C0FF" stroke-opacity=".8" stroke-width="3"/>
+  <path d="M66 91 80 77l17-5 8-11 13-4 6 8-9 10 5 8-14 8-5 13-16 5-7 17-13-7-8-16zm73-27 12 3 8 10-9 7-11-4-7-9zm-23 79 15-7 12 8 4 17-10 15-4 25-12 8-7-20-10-12 3-19zm54 7 15 3 11 14-8 14-15-5-8-13z" fill="#192B9B" opacity=".72"/>
+  <path d="M38 157c28 53 89 78 151 54 13-5 23-12 31-20" fill="none" stroke="#A94CFF" stroke-width="12" stroke-linecap="round"/>
+  <path d="M34 148c30 51 89 73 148 51 15-6 28-15 38-27" fill="none" stroke="#FFF" stroke-width="7" stroke-linecap="round"/>
+  <path d="m76 139 71-17 49-41c5-4 11 1 7 6l-28 42 23 14c5 3 3 10-3 10l-39-5-54 31c-7 4-13-2-8-8l30-34-46 12c-8 2-10-7-2-10z" fill="#101D91" opacity=".35" filter="url(#shadow)"/>
+  <path d="m70 132 75-20 54-45c6-5 13 1 8 7l-34 47 28 16c6 4 3 12-4 11l-46-7-57 34c-8 5-15-2-9-9l33-36-46 13c-9 2-11-8-2-11z" fill="url(#plane)" stroke="#FFF" stroke-width="2" stroke-linejoin="round"/>
+  <path d="m155 114 44-40-29 44z" fill="#B7B0FF" opacity=".9"/>
+  <path d="M42 171c34 37 86 49 136 30" fill="none" stroke="#7C35FF" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+</svg>
