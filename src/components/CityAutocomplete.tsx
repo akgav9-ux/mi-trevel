@@ -92,19 +92,18 @@ export function CityAutocomplete({
           role="button"
           tabIndex={0}
           onKeyDown={(e) => e.key === "Enter" && handleOpen()}
-          className="w-full rounded-2xl bg-[#F4F8FF] border border-[#E2ECFF] px-3.5 py-2.5 text-left transition hover:border-blue-300 cursor-pointer"
+          className="flex min-h-[64px] w-full flex-col justify-center rounded-xl border border-[#DCE8F8] bg-gradient-to-br from-white to-[#F4F8FF] px-2.5 py-2 text-left shadow-[0_2px_8px_rgba(22,76,140,0.04)] transition hover:border-blue-300 cursor-pointer"
         >
-          <div className="text-[11px] font-medium text-slate-400 leading-tight">
+          <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400 leading-tight">
             {label}
           </div>
-          <div className="mt-0.5 flex items-center justify-between gap-1">
-            <span className="truncate text-[16px] font-bold text-[#0B1B36] leading-snug">
+          <div className="mt-1 flex min-w-0 items-center justify-between gap-1.5">
+            <span className="truncate text-[13px] font-extrabold text-[#0B1B36] leading-tight">
               {selectedAirport.city[lang]}
             </span>
-            <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" />
-          </div>
-          <div className="text-[12px] font-medium text-slate-400 leading-tight">
-            {selectedAirport.code}
+            <span className="shrink-0 rounded-md bg-[#EAF2FF] px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-[#1764C0]">
+              {selectedAirport.code}
+            </span>
           </div>
         </div>
 
