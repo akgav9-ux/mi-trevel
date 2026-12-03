@@ -1,0 +1,6 @@
+import { NextRequest,NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { agencies,auditLogs,users } from "@/db/schema";
+import { getSessionUser } from "@/lib/auth-session";
+export async function POST(req:NextRequest){try{const user=await getSessionUser(req);if(!user)return NextResponse.json({error:"Войдите в аккаунт"},{status:401});if(user.agencyId)return NextResponse.json({error:"Рабочее пространство уже создано"},{status:409});const body=await req.json();const name=String(body.name||"").trim().slice(0,120);if(name.length<2)return NextResponse.json({error:"Укажите название агентства"},{status:400});const result=await db.transaction(async tx=>{const [agency]=await tx.insert(agencies).values({name,ownerUserId:user.id}).returning();const [owner]=await tx.update(users).set({agencyId:agency.id,role:"owner"}).where(eq(users.id,user.id)).returning();await tx.insert(auditLogs).values({agencyId:agency.id,actorUserId:user.id,action:"agency_created",details:name});return {agency,owner};});return NextResponse.json({agency:result.agency,user:{id:result.owner.id,role:result.owner.role}},{status:201});}catch(error){console.error("CRM setup error:",error);return NextResponse.json({error:"Не удалось создать рабочее пространство"},{status:500});}}
