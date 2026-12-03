@@ -918,7 +918,7 @@ export function MiTrevelApp() {
                 >
                   <Calendar className="h-5 w-5 text-slate-500 shrink-0" />
                   <div className="min-w-0">
-                    <div className="text-[10px] font-medium text-slate-400 leading-tight">
+                    <div className="text-[11px] font-medium text-slate-400 leading-tight">
                       {t.whenLabel}
                     </div>
                     <div className="truncate text-[14px] font-bold text-[#121F3E] leading-tight mt-0.5">
@@ -1842,7 +1842,7 @@ export function MiTrevelApp() {
               <button
                 type="button"
                 onClick={() => setCategory("trains")}
-                className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12.5px] font-bold transition cursor-pointer ${
+                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11.5px] font-bold transition cursor-pointer ${
                   category === "trains"
                     ? "bg-[#0066FF] text-white shadow-sm"
                     : "text-[#1A2B4C]"
@@ -1858,7 +1858,7 @@ export function MiTrevelApp() {
                   setCategory("tours");
                   setMobileShowResults(true);
                 }}
-                className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12.5px] font-bold transition cursor-pointer ${
+                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11.5px] font-bold transition cursor-pointer ${
                   category === "tours"
                     ? "bg-[#0066FF] text-white shadow-sm"
                     : "text-[#1A2B4C]"
