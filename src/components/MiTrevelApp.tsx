@@ -36,6 +36,7 @@ import {
   Palmtree,
   Plane,
   Search,
+  Send,
   Star,
   Ticket,
   Train,
@@ -2230,6 +2231,30 @@ export function MiTrevelApp() {
     <div className="relative min-h-screen">
       {/* Layout is selected automatically from the screen width. */}
       {viewMode === "pc" ? renderPcVersion() : renderMobileVersion()}
+
+      {/* Social links — destinations will be added when the channels are created. */}
+      <footer className="border-t border-slate-200 bg-white px-4 py-7 sm:px-6">
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
+          <div className="text-center sm:text-left">
+            <p className="text-sm font-extrabold text-[#0D1B36]">MI-TREVEL</p>
+            <p className="mt-1 text-xs text-slate-500">Следите за новостями и обновлениями</p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-600">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-100 text-sky-600">
+                <Send className="h-4 w-4" />
+              </span>
+              <span>Telegram</span>
+              <span className="rounded-md bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">Скоро</span>
+            </div>
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-600">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-700 text-xs font-black">VK</span>
+              <span>ВКонтакте</span>
+              <span className="rounded-md bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">Скоро</span>
+            </div>
+          </div>
+        </div>
+      </footer>
 
       {/* ==================================================================== */}
       {/* MODAL 1: REGISTRATION & LOGIN (/api/auth)                            */}
