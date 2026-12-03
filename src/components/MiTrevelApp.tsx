@@ -104,8 +104,8 @@ function formatTravelDate(date: Date): string {
   return date.getDate() + " " + RU_MONTHS[date.getMonth()] + " " + date.getFullYear();
 }
 
-function FlightDateCalendar({ selectedDate, onSelect, currency, lang }: {
-  selectedDate: string; onSelect: (date: string) => void; currency: CurrencyCode; lang: LanguageCode;
+function FlightDateCalendar({ selectedDate, onSelect, currency, lang, minDate }: {
+  selectedDate: string; onSelect: (date: string) => void; currency: CurrencyCode; lang: LanguageCode; minDate?: string;
 }) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -117,6 +117,7 @@ function FlightDateCalendar({ selectedDate, onSelect, currency, lang }: {
     return new Date(start.getFullYear(), start.getMonth(), 1);
   });
   const selected = parseTravelDate(selectedDate);
+  const minimum = minDate ? parseTravelDate(minDate) : null;
   const locale = lang === "RU" ? "ru-RU" : lang === "UZ" ? "uz-UZ" : lang === "KG" ? "ky-KG" : lang === "TJ" ? "tg-TJ" : lang === "KZ" ? "kk-KZ" : "en-GB";
   const title = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(visibleMonth);
   const weekdays = lang === "RU" ? ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"] : lang === "UZ" ? ["Du","Se","Cho","Pa","Ju","Sha","Ya"] : ["Mo","Tu","We","Th","Fr","Sa","Su"];
@@ -137,7 +138,7 @@ function FlightDateCalendar({ selectedDate, onSelect, currency, lang }: {
         {Array.from({ length: offset }, (_, i) => <div key={"blank-" + i} />)}
         {Array.from({ length: count }, (_, i) => {
           const date = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), i + 1);
-          const past = date < today;
+          const past = date < today || (!!minimum && date < minimum);
           const active = !!selected && date.toDateString() === selected.toDateString();
           const seed = (date.getFullYear() * 13 + (date.getMonth() + 1) * 7 + date.getDate() * 3) % 17;
           const known = date.getFullYear() === 2026 && date.getMonth() === 11 ? AVAILABLE_DATES.find((item) => item.id === (i + 1) + "-dec") : undefined;
@@ -1031,7 +1032,7 @@ export function MiTrevelApp() {
 
                 {returnPickerOpen && (
                   <div className="absolute left-0 top-[60px] z-50 w-[min(350px,calc(100vw-32px))]">
-                    <FlightDateCalendar selectedDate={returnDate} currency={currency} lang={lang}
+                    <FlightDateCalendar selectedDate={returnDate} minDate={departDate} currency={currency} lang={lang}
                       onSelect={(date) => { selectReturnDate(date); setReturnPickerOpen(false); }} />
                   </div>
                 )}
@@ -1978,6 +1979,7 @@ export function MiTrevelApp() {
                     </div>
                     <FlightDateCalendar
                       selectedDate={mobileCalendarTarget === "depart" ? departDate : returnDate}
+                      minDate={mobileCalendarTarget === "return" ? departDate : undefined}
                       currency={currency}
                       lang={lang}
                       onSelect={(date) => {
