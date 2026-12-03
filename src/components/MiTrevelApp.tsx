@@ -942,7 +942,8 @@ export function AsiyaAirApp() {
             </button>
           </div>
 
-          {/* White Horizontal Search Container */}
+          {/* Keep the original tabs; use Travelpayouts for flight search. */}
+          {category !== "flights" && (
           <div className="rounded-b-2xl rounded-tr-2xl bg-white p-3 shadow-lg shadow-blue-950/5 border border-white">
             <div className="flex flex-wrap lg:flex-nowrap items-center gap-2.5">
               {/* Field 1: From (Санкт-Петербург LED) */}
@@ -1097,16 +1098,19 @@ export function AsiyaAirApp() {
               </button>
             </div>
           </div>
+          )}
         </div>
       </div>
 
-      {/* Travelpayouts live metasearch widget */}
+      {category === "flights" && (
       <section className="mx-auto mt-5 w-full max-w-[1240px] px-6">
         <div id="tpwl-search"></div>
         <div id="tpwl-tickets" className="mt-4"></div>
       </section>
+      )}
 
-      {/* MAIN CONTENT: LEFT SIDEBAR FILTERS + RIGHT RESULTS LIST */}
+      {/* Hide legacy/demo flight cards; keep other categories intact. */}
+      {category !== "flights" && (
       <main className="mx-auto mt-2 max-w-[1240px] px-6">
         <div className="flex flex-col lg:flex-row items-start gap-6">
           {/* LEFT SIDEBAR: ФИЛЬТРЫ */}
@@ -1567,6 +1571,7 @@ export function AsiyaAirApp() {
           </section>
         </div>
       </main>
+      )}
     </div>
   );
 
@@ -1799,6 +1804,8 @@ export function AsiyaAirApp() {
               </button>
             </div>
 
+            {category !== "flights" && (
+            <>
             {/* Compact route selector: two destinations with a floating swap control */}
             <div className="relative mt-2.5 grid grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)] items-center gap-1.5">
               <CityAutocomplete
@@ -1948,13 +1955,16 @@ export function AsiyaAirApp() {
               <Search className="h-4 w-4" />
               <span>{t.searchBtn}</span>
             </button>
+            </>
+            )}
           </div>
 
-          {/* Travelpayouts live metasearch widget */}
+          {category === "flights" && (
           <section className="relative z-20 mx-3.5 mt-4 rounded-2xl bg-white p-3 shadow-sm">
             <div id="tpwl-search"></div>
             <div id="tpwl-tickets" className="mt-4"></div>
           </section>
+          )}
 
           {/* 3 Quick Action Pills (Следить за ценой, График цен, Избранное) */}
           <div className="mt-3.5 grid grid-cols-3 gap-2 px-4">
