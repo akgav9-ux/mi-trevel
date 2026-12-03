@@ -1929,23 +1929,42 @@ export function MiTrevelApp() {
                 </button>
 
                 {mobileDatePickerOpen && (
-                  <div className="absolute left-0 top-16 z-40 w-60 rounded-2xl bg-white p-2 shadow-xl border border-slate-200">
-                    {AVAILABLE_DATES.slice(0, 5).map((d) => (
-                      <button
-                        key={d.id}
-                        type="button"
-                        onClick={() => {
-                          setDepartDate(d.ru);
-                          setMobileDatePickerOpen(false);
-                        }}
-                        className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold hover:bg-blue-50"
-                      >
-                        <span>{d.ru}</span>
-                        <span className="text-[#0066FF]">
-                          {formatMoney(Math.round(180 * d.factor), currency)}
-                        </span>
-                      </button>
-                    ))}
+                  <div className="absolute left-0 top-16 z-50 w-[min(340px,calc(100vw-36px))] rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl">
+                    <div className="mb-2 flex items-center justify-between">
+                      <div>
+                        <div className="text-sm font-semibold text-[#0B1B36]">Декабрь 2026</div>
+                        <div className="text-[10px] text-slate-400">Примерные демо-цены, не подтверждены поставщиком</div>
+                      </div>
+                      <button type="button" onClick={() => setMobileDatePickerOpen(false)} className="rounded-lg px-2 py-1 text-xs font-medium text-slate-500">Закрыть</button>
+                    </div>
+                    <div className="grid grid-cols-7 gap-1">
+                      {["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map((day) => (
+                        <div key={day} className="py-1 text-center text-[10px] font-medium text-slate-400">{day}</div>
+                      ))}
+                      {Array.from({ length: 33 }, (_, index) => {
+                        const day = index < 2 ? 0 : index - 1;
+                        if (!day || day > 31) return <div key={index} />;
+                        const knownDate = AVAILABLE_DATES.find((item) => item.id === `${day}-dec`);
+                        const factor = knownDate?.factor ?? (0.94 + ((day * 7) % 13) / 100);
+                        const price = Math.round(180 * factor);
+                        const dateLabel = `${day} дек. 2026`;
+                        const selected = departDate === dateLabel;
+                        return (
+                          <button
+                            key={day}
+                            type="button"
+                            onClick={() => {
+                              setDepartDate(dateLabel);
+                              setMobileDatePickerOpen(false);
+                            }}
+                            className={`flex min-h-[48px] flex-col items-center justify-center rounded-lg border px-0.5 py-1 transition ${selected ? "border-[#1764D2] bg-blue-50 text-[#1764D2]" : "border-transparent hover:border-blue-100 hover:bg-blue-50"}`}
+                          >
+                            <span className={`text-[11px] ${selected ? "font-bold" : "font-medium text-slate-700"}`}>{day}</span>
+                            <span className="text-[8px] font-semibold leading-tight text-[#1764D2]">{formatMoney(price, currency)}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
@@ -1966,8 +1985,11 @@ export function MiTrevelApp() {
                       <div className="text-[11px] font-medium text-slate-400 leading-tight">
                         {t.passengersLabel}
                       </div>
-                      <div className="truncate text-[13px] font-bold text-[#0B1B36] mt-0.5">
-                        {totalPassengers} {t.adultSingular}
+                      <div className="truncate text-[11px] font-semibold text-[#0B1B36] mt-0.5">
+                        {adults} {t.adultsLabel} · {childrenCount} {t.childrenLabel}
+                      </div>
+                      <div className="truncate text-[10px] font-medium text-slate-500">
+                        {cabinLabel}
                       </div>
                     </div>
                   </div>
@@ -1975,36 +1997,36 @@ export function MiTrevelApp() {
                 </button>
 
                 {mobilePassengerOpen && (
-                  <div className="absolute right-0 top-16 z-40 w-56 rounded-2xl bg-white p-3 shadow-xl border border-slate-200">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-700">
-                        {t.adultsLabel}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setAdults((a) => Math.max(1, a - 1))}
-                          className="h-6 w-6 rounded-full bg-slate-100 font-bold"
-                        >
-                          -
-                        </button>
-                        <span className="text-xs font-bold">{adults}</span>
-                        <button
-                          type="button"
-                          onClick={() => setAdults((a) => Math.min(9, a + 1))}
-                          className="h-6 w-6 rounded-full bg-slate-100 font-bold"
-                        >
-                          +
-                        </button>
+                  <div className="absolute right-0 top-16 z-50 w-[min(290px,calc(100vw-36px))] rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xl">
+                    {([
+                      { label: t.adultsLabel, value: adults, change: (next: number) => setAdults(Math.max(1, Math.min(9, next))) },
+                      { label: t.childrenLabel, value: childrenCount, change: (next: number) => setChildrenCount(Math.max(0, Math.min(6, next))) },
+                      { label: t.infantsLabel, value: infants, change: (next: number) => setInfants(Math.max(0, Math.min(adults, next))) },
+                    ]).map((item, index) => (
+                      <div key={item.label} className={`flex items-center justify-between py-2 ${index ? "border-t border-slate-100" : ""}`}>
+                        <span className="text-xs font-medium text-slate-700">{item.label}</span>
+                        <div className="flex items-center gap-3">
+                          <button type="button" aria-label={`Уменьшить: ${item.label}`} onClick={() => item.change(item.value - 1)} className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 text-sm font-medium text-slate-700 disabled:opacity-40" disabled={item.value <= (index === 0 ? 1 : 0)}>−</button>
+                          <span className="w-4 text-center text-xs font-semibold tabular-nums text-slate-800">{item.value}</span>
+                          <button type="button" aria-label={`Увеличить: ${item.label}`} onClick={() => item.change(item.value + 1)} className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 text-sm font-medium text-slate-700 disabled:opacity-40" disabled={item.value >= (index === 0 ? 9 : index === 1 ? 6 : adults)}>+</button>
+                        </div>
+                      </div>
+                    ))}
+                    <div className="mt-2 border-t border-slate-100 pt-3">
+                      <div className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">{t.cabinClassLabel}</div>
+                      <div className="grid grid-cols-3 gap-1">
+                        {([
+                          { id: "economy", label: t.economyClass },
+                          { id: "business", label: t.businessClass },
+                          { id: "first", label: t.firstClass },
+                        ] as const).map((cl) => (
+                          <button key={cl.id} type="button" onClick={() => setCabinClass(cl.id)} className={`rounded-lg px-1 py-2 text-[10px] font-semibold transition ${cabinClass === cl.id ? "bg-[#1764D2] text-white" : "bg-slate-100 text-slate-600"}`}>
+                            {cl.label}
+                          </button>
+                        ))}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setMobilePassengerOpen(false)}
-                      className="mt-2.5 w-full rounded-xl bg-[#0066FF] py-1.5 text-xs font-bold text-white"
-                    >
-                      {t.doneBtn}
-                    </button>
+                    <button type="button" onClick={() => setMobilePassengerOpen(false)} className="mt-3 w-full rounded-xl bg-[#1764D2] py-2 text-xs font-semibold text-white">{t.doneBtn}</button>
                   </div>
                 )}
               </div>
