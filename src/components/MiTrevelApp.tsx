@@ -2233,7 +2233,7 @@ export function MiTrevelApp() {
       {viewMode === "pc" ? renderPcVersion() : renderMobileVersion()}
 
       {/* Social links — destinations will be added when the channels are created. */}
-      <footer className="border-t border-slate-200 bg-white px-4 py-7 sm:px-6">
+      <footer className={`border-t border-slate-200 bg-white px-4 py-7 sm:px-6 ${viewMode === "mobile" ? "pb-32" : ""}`}>
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="text-center sm:text-left">
             <p className="text-sm font-extrabold text-[#0D1B36]">MI-TREVEL</p>
