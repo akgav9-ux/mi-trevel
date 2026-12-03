@@ -2003,7 +2003,7 @@ export function AsiyaAirApp() {
           </div>
 
           {/* Mobile Search Results (When user taps "Найти билеты" in Mobile View) */}
-          {mobileShowResults && (
+          {category !== "flights" && mobileShowResults && (
             <div className="mt-5 px-4">
               <div className="mb-2.5 flex items-center justify-between">
                 <h3 className="text-[16px] font-extrabold text-[#0B1832]">
