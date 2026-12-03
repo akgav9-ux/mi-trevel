@@ -1,5 +1,5 @@
-import { MiTrevelApp } from "@/components/MiTrevelApp";
+import { AsiyaAirApp } from "@/components/MiTrevelApp";
 
 export default function HomePage() {
-  return <MiTrevelApp />;
+  return <AsiyaAirApp />;
 }
