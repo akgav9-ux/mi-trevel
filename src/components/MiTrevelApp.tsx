@@ -180,6 +180,7 @@ export function MiTrevelApp() {
   const [departPickerOpen, setDepartPickerOpen] = useState(false);
   const [returnPickerOpen, setReturnPickerOpen] = useState(false);
   const [mobileDatePickerOpen, setMobileDatePickerOpen] = useState(false);
+  const [mobileCalendarTarget, setMobileCalendarTarget] = useState<"depart" | "return">("depart");
 
   const [adults, setAdults] = useState<number>(1);
   const [childrenCount, setChildrenCount] = useState<number>(0);
@@ -331,6 +332,12 @@ export function MiTrevelApp() {
   }, []);
 
   const totalPassengers = adults + childrenCount + infants;
+
+  const changeAdults = (next: number) => { const safe = Math.max(1, Math.min(9 - childrenCount - infants, next)); setAdults(safe); if (infants > safe) setInfants(safe); };
+  const changeChildren = (next: number) => setChildrenCount(Math.max(0, Math.min(6, 9 - adults - infants, next)));
+  const changeInfants = (next: number) => setInfants(Math.max(0, Math.min(4, adults, 9 - adults - childrenCount, next)));
+  const selectDepartDate = (date: string) => { setDepartDate(date); const next = parseTravelDate(date); const back = parseTravelDate(returnDate); if (next && back && back < next) setReturnDate(date); };
+  const selectReturnDate = (date: string) => { const next = parseTravelDate(date); const outbound = parseTravelDate(departDate); if (next && outbound && next < outbound) setDepartDate(date); setReturnDate(date); };
 
   const cabinMultiplier =
     cabinClass === "business" ? 1.8 : cabinClass === "first" ? 2.6 : 1;
@@ -993,29 +1000,11 @@ export function MiTrevelApp() {
                 </button>
 
                 {departPickerOpen && (
-                  <div className="absolute left-0 top-[60px] z-50 w-56 rounded-2xl bg-white p-2 shadow-xl border border-slate-200">
-                    {AVAILABLE_DATES.map((d) => (
-                      <button
-                        key={d.id}
-                        type="button"
-                        onClick={() => {
-                          setDepartDate(d.ru);
-                          setDepartPickerOpen(false);
-                        }}
-                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition cursor-pointer ${
-                          departDate === d.ru
-                            ? "bg-blue-50 text-[#0066FF] font-bold"
-                            : "hover:bg-slate-50 text-slate-700"
-                        }`}
-                      >
-                        <span>{d.ru}</span>
-                        <span className="text-xs text-slate-400">
-                          {formatMoney(Math.round(180 * d.factor), currency)}
-                        </span>
-                      </button>
-                    ))}
+                  <div className="absolute left-0 top-[60px] z-50 w-[min(350px,calc(100vw-32px))]">
+                    <FlightDateCalendar selectedDate={departDate} currency={currency} lang={lang}
+                      onSelect={(date) => { selectDepartDate(date); setDepartPickerOpen(false); }} />
                   </div>
-                )}
+                )}}
               </div>
 
               {/* Field 4: Return (Обратно 19 дек. 2026) */}
@@ -1041,29 +1030,11 @@ export function MiTrevelApp() {
                 </button>
 
                 {returnPickerOpen && (
-                  <div className="absolute left-0 top-[60px] z-50 w-56 rounded-2xl bg-white p-2 shadow-xl border border-slate-200">
-                    {AVAILABLE_DATES.map((d) => (
-                      <button
-                        key={d.id}
-                        type="button"
-                        onClick={() => {
-                          setReturnDate(d.ru);
-                          setReturnPickerOpen(false);
-                        }}
-                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition cursor-pointer ${
-                          returnDate === d.ru
-                            ? "bg-blue-50 text-[#0066FF] font-bold"
-                            : "hover:bg-slate-50 text-slate-700"
-                        }`}
-                      >
-                        <span>{d.ru}</span>
-                        {returnDate === d.ru && (
-                          <Check className="h-4 w-4 text-[#0066FF]" />
-                        )}
-                      </button>
-                    ))}
+                  <div className="absolute left-0 top-[60px] z-50 w-[min(350px,calc(100vw-32px))]">
+                    <FlightDateCalendar selectedDate={returnDate} currency={currency} lang={lang}
+                      onSelect={(date) => { selectReturnDate(date); setReturnPickerOpen(false); }} />
                   </div>
-                )}
+                )}}
               </div>
 
               {/* Field 5: Passengers & Class (1 пассажир / Эконом) */}
@@ -1105,7 +1076,7 @@ export function MiTrevelApp() {
                       <div className="flex items-center gap-2.5">
                         <button
                           type="button"
-                          onClick={() => setAdults((a) => Math.max(1, a - 1))}
+                          onClick={() => changeAdults(adults - 1)}
                           className="h-7 w-7 rounded-full bg-slate-100 font-bold text-slate-700 hover:bg-blue-100"
                         >
                           -
@@ -1115,7 +1086,7 @@ export function MiTrevelApp() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => setAdults((a) => Math.min(9, a + 1))}
+                          onClick={() => changeAdults(adults + 1)}
                           className="h-7 w-7 rounded-full bg-slate-100 font-bold text-slate-700 hover:bg-blue-100"
                         >
                           +
@@ -1132,7 +1103,7 @@ export function MiTrevelApp() {
                         <button
                           type="button"
                           onClick={() =>
-                            setChildrenCount((c) => Math.max(0, c - 1))
+                            changeChildren(childrenCount - 1)
                           }
                           className="h-7 w-7 rounded-full bg-slate-100 font-bold text-slate-700 hover:bg-blue-100"
                         >
@@ -1144,7 +1115,7 @@ export function MiTrevelApp() {
                         <button
                           type="button"
                           onClick={() =>
-                            setChildrenCount((c) => Math.min(6, c + 1))
+                            changeChildren(childrenCount + 1)
                           }
                           className="h-7 w-7 rounded-full bg-slate-100 font-bold text-slate-700 hover:bg-blue-100"
                         >
@@ -1161,7 +1132,7 @@ export function MiTrevelApp() {
                       <div className="flex items-center gap-2.5">
                         <button
                           type="button"
-                          onClick={() => setInfants((i) => Math.max(0, i - 1))}
+                          onClick={() => changeInfants(infants - 1)}
                           className="h-7 w-7 rounded-full bg-slate-100 font-bold text-slate-700 hover:bg-blue-100"
                         >
                           -
@@ -1171,7 +1142,7 @@ export function MiTrevelApp() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => setInfants((i) => Math.min(4, i + 1))}
+                          onClick={() => changeInfants(infants + 1)}
                           className="h-7 w-7 rounded-full bg-slate-100 font-bold text-slate-700 hover:bg-blue-100"
                         >
                           +
@@ -2064,9 +2035,9 @@ export function MiTrevelApp() {
                 {mobilePassengerOpen && (
                   <div className="absolute right-0 top-16 z-50 w-[min(290px,calc(100vw-36px))] rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xl">
                     {([
-                      { label: t.adultsLabel, value: adults, change: (next: number) => setAdults(Math.max(1, Math.min(9, next))) },
-                      { label: t.childrenLabel, value: childrenCount, change: (next: number) => setChildrenCount(Math.max(0, Math.min(6, next))) },
-                      { label: t.infantsLabel, value: infants, change: (next: number) => setInfants(Math.max(0, Math.min(adults, next))) },
+                      { label: t.adultsLabel, value: adults, change: changeAdults },
+                      { label: t.childrenLabel, value: childrenCount, change: changeChildren },
+                      { label: t.infantsLabel, value: infants, change: changeInfants },
                     ]).map((item, index) => (
                       <div key={item.label} className={`flex items-center justify-between py-2 ${index ? "border-t border-slate-100" : ""}`}>
                         <span className="text-xs font-medium text-slate-700">{item.label}</span>
