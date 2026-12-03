@@ -154,7 +154,7 @@ function FlightDateCalendar({ selectedDate, onSelect, currency, lang, minDate }:
   );
 }
 
-export function MiTrevelApp() {
+export function AsiyaAirApp() {
   // Language & Currency State
   const [lang, setLang] = useState<LanguageCode>("RU");
   const [currency, setCurrency] = useState<CurrencyCode>("RUB");
@@ -697,7 +697,7 @@ export function MiTrevelApp() {
               </svg>
             </div>
             <span className="text-[24px] font-extrabold tracking-tight text-[#0D1B36]">
-              mi-trevel
+              ASIYA AIR
             </span>
           </button>
 
@@ -1585,7 +1585,7 @@ export function MiTrevelApp() {
           />
           <div className="absolute inset-x-0 top-0 h-[330px] bg-gradient-to-b from-[#BADEFF]/80 via-[#D7ECFF]/75 to-[#EEF4FC] pointer-events-none" />
 
-          {/* Mobile App Header (mi-trevel + Heart + Hamburger Menu) */}
+          {/* Mobile App Header (ASIYA AIR + Heart + Hamburger Menu) */}
           <div className="relative z-20 flex items-center justify-between px-5 py-2.5">
             <button
               type="button"
@@ -1605,7 +1605,7 @@ export function MiTrevelApp() {
                 </svg>
               </div>
               <span className="text-[22px] font-extrabold tracking-tight text-[#0B1832]">
-                mi-trevel
+                ASIYA AIR
               </span>
             </button>
 
@@ -2236,7 +2236,7 @@ export function MiTrevelApp() {
       <footer className={`border-t border-slate-200 bg-white px-4 py-7 sm:px-6 ${viewMode === "mobile" ? "pb-32" : ""}`}>
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="text-center sm:text-left">
-            <p className="text-sm font-extrabold text-[#0D1B36]">MI-TREVEL</p>
+            <p className="text-sm font-extrabold text-[#0D1B36]">ASIYA AIR</p>
             <p className="mt-1 text-xs text-slate-500">Следите за новостями и обновлениями</p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3">
@@ -2268,7 +2268,7 @@ export function MiTrevelApp() {
                   <User className="h-4 w-4" />
                 </div>
                 <h3 className="text-lg font-extrabold text-[#0D1B36]">
-                  mi-trevel ID
+                  ASIYA AIR ID
                 </h3>
               </div>
               <button
@@ -2381,7 +2381,7 @@ export function MiTrevelApp() {
                       required
                       value={authEmail}
                       onChange={(e) => setAuthEmail(e.target.value)}
-                      placeholder="user@mi-trevel.com"
+                      placeholder="name@example.com"
                       className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-[#0066FF] focus:bg-white focus:outline-none"
                     />
                   </div>
@@ -2593,7 +2593,7 @@ export function MiTrevelApp() {
                     required
                     value={passengerEmail}
                     onChange={(e) => setPassengerEmail(e.target.value)}
-                    placeholder="traveler@mi-trevel.com"
+                    placeholder="traveler@example.com"
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-[#0066FF] focus:bg-white focus:outline-none"
                   />
                 </div>
