@@ -36,6 +36,7 @@ import {
   Palmtree,
   Plane,
   Search,
+  Send,
   Star,
   Ticket,
   Train,
