@@ -1514,7 +1514,7 @@ export function MiTrevelApp() {
                 return (
                   <div
                     key={offer.id}
-                    className="relative flex flex-col md:flex-row items-center justify-between gap-4 rounded-2xl bg-white px-6 py-5 shadow-xs border border-slate-100 hover:shadow-md hover:border-blue-100 transition"
+                    className="relative grid min-w-0 grid-cols-1 gap-3 overflow-hidden rounded-2xl border border-slate-100 bg-white px-4 py-4 shadow-xs transition hover:border-blue-100 hover:shadow-md md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:gap-4 xl:grid-cols-[minmax(135px,0.9fr)_minmax(190px,1.35fr)_minmax(105px,0.75fr)_minmax(135px,0.9fr)] xl:items-center xl:gap-3 xl:px-5 xl:py-4"
                   >
                     {/* Favorite Heart Button in Top-Right */}
                     <button
@@ -1535,7 +1535,7 @@ export function MiTrevelApp() {
                     </button>
 
                     {/* 1. Airline Logo & Name */}
-                    <div className="flex w-full md:w-[185px] shrink-0 items-center gap-3.5">
+                    <div className="flex min-w-0 w-full items-center gap-3 xl:gap-2.5">
                       <AirlineLogo airlineId={offer.airlineId} size="md" />
                       <div className="text-[15px] font-bold leading-snug text-[#0D1B36]">
                         {offer.airlineName[lang]}
@@ -1543,7 +1543,7 @@ export function MiTrevelApp() {
                     </div>
 
                     {/* 2. Flight Timeline (21:50 LED --- 4 ч 50 мин / Прямой рейс --- 05:40 TAS) */}
-                    <div className="flex flex-1 items-center justify-center gap-5 w-full md:w-auto">
+                    <div className="flex min-w-0 w-full items-center justify-center gap-3 xl:gap-2">
                       {/* Departure */}
                       <div className="text-right">
                         <div className="text-[24px] font-extrabold leading-none text-[#0D1B36]">
@@ -1555,7 +1555,7 @@ export function MiTrevelApp() {
                       </div>
 
                       {/* Duration & Direct Line */}
-                      <div className="flex flex-col items-center min-w-[130px] sm:min-w-[155px]">
+                      <div className="flex min-w-0 flex-1 flex-col items-center">
                         <div className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
                           <Plane className="h-3.5 w-3.5 text-slate-400" />
                           <span>{offer.durationText[lang]}</span>
@@ -1582,7 +1582,7 @@ export function MiTrevelApp() {
                     </div>
 
                     {/* 3. Baggage & Meal Info */}
-                    <div className="flex items-center gap-5 text-slate-600 shrink-0">
+                    <div className="flex min-w-0 items-center gap-3 text-slate-600 xl:gap-2">
                       <div className="flex items-center gap-2">
                         <Briefcase className="h-5 w-5 text-slate-400 shrink-0" />
                         <div className="text-[12px] leading-tight">
@@ -1606,12 +1606,12 @@ export function MiTrevelApp() {
                     </div>
 
                     {/* 4. Price & "Выбрать билет" Button */}
-                    <div className="flex w-full md:w-[175px] shrink-0 flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-2 pr-2">
-                      <div className="text-right">
-                        <span className="text-[14px] font-semibold text-slate-600 mr-1">
+                    <div className="flex min-w-0 w-full flex-col items-stretch justify-center gap-2 xl:items-end xl:pr-0">
+                      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-left xl:justify-end xl:text-right">
+                        <span className="text-xs font-semibold text-slate-500">
                           {t.fromPrice}
                         </span>
-                        <span className="text-[24px] font-extrabold text-[#0D1B36]">
+                        <span className="min-w-0 break-words text-lg font-extrabold leading-tight text-[#0D1B36] xl:text-xl">
                           {formatMoney(
                             offer.priceUsd * totalPassengers,
                             currency
@@ -1621,7 +1621,7 @@ export function MiTrevelApp() {
                       <button
                         type="button"
                         onClick={() => handleOpenBooking(offer)}
-                        className="w-auto md:w-full rounded-full bg-[#0066FF] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-sm shadow-blue-600/20 hover:bg-[#0052CC] active:scale-[0.98] transition cursor-pointer"
+                        className="w-full min-w-0 rounded-xl bg-[#0066FF] px-3 py-2 text-center text-xs font-bold leading-snug text-white shadow-sm shadow-blue-600/20 transition hover:bg-[#0052CC] active:scale-[0.98] cursor-pointer xl:max-w-full"
                       >
                         {t.selectTicketBtn}
                       </button>
