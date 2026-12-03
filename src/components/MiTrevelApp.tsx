@@ -27,6 +27,8 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Globe,
   Heart,
   Home,
@@ -86,6 +88,69 @@ const AVAILABLE_DATES = [
   { id: "22-dec", ru: "22 дек. 2026", short: "22 дек.", factor: 1.15 },
   { id: "25-dec", ru: "25 дек. 2026", short: "25 дек.", factor: 1.25 },
 ];
+
+
+const RU_MONTHS = ["янв.", "фев.", "мар.", "апр.", "май", "июн.", "июл.", "авг.", "сен.", "окт.", "ноя.", "дек."];
+const RU_MONTH_LOOKUP: Record<string, number> = { янв: 0, фев: 1, мар: 2, апр: 3, май: 4, июн: 5, июл: 6, авг: 7, сен: 8, окт: 9, ноя: 10, дек: 11 };
+
+function parseTravelDate(value: string): Date | null {
+  const match = value.match(/^(\d{1,2})\s+([а-яё]+)\.?\s+(\d{4})$/i);
+  if (!match) return null;
+  const month = RU_MONTH_LOOKUP[match[2].toLowerCase()];
+  return month === undefined ? null : new Date(Number(match[3]), month, Number(match[1]));
+}
+
+function formatTravelDate(date: Date): string {
+  return date.getDate() + " " + RU_MONTHS[date.getMonth()] + " " + date.getFullYear();
+}
+
+function FlightDateCalendar({ selectedDate, onSelect, currency, lang }: {
+  selectedDate: string; onSelect: (date: string) => void; currency: CurrencyCode; lang: LanguageCode;
+}) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const firstMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const lastMonth = new Date(today.getFullYear(), today.getMonth() + 4, 1);
+  const [visibleMonth, setVisibleMonth] = useState(() => {
+    const selected = parseTravelDate(selectedDate);
+    const start = selected && selected >= today ? selected : today;
+    return new Date(start.getFullYear(), start.getMonth(), 1);
+  });
+  const selected = parseTravelDate(selectedDate);
+  const locale = lang === "RU" ? "ru-RU" : lang === "UZ-LATN" ? "uz-Latn-UZ" : "en-GB";
+  const title = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(visibleMonth);
+  const weekdays = lang === "RU" ? ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"] : lang === "UZ-LATN" ? ["Du","Se","Cho","Pa","Ju","Sha","Ya"] : ["Mo","Tu","We","Th","Fr","Sa","Su"];
+  const offset = (visibleMonth.getDay() + 6) % 7;
+  const count = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0).getDate();
+  const back = visibleMonth > firstMonth;
+  const forward = visibleMonth < lastMonth;
+  return (
+    <div className="w-full rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <button type="button" aria-label="Предыдущий месяц" disabled={!back} onClick={() => setVisibleMonth(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1))} className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
+        <div className="text-sm font-bold capitalize text-[#0B1B36]">{title}</div>
+        <button type="button" aria-label="Следующий месяц" disabled={!forward} onClick={() => setVisibleMonth(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1))} className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+      </div>
+      <div className="mb-1 text-center text-[10px] text-slate-400">Демо-цены ориентировочные, не подтверждены поставщиком</div>
+      <div className="grid grid-cols-7 gap-1">
+        {weekdays.map((day) => <div key={day} className="py-1 text-center text-[10px] font-semibold text-slate-400">{day}</div>)}
+        {Array.from({ length: offset }, (_, i) => <div key={"blank-" + i} />)}
+        {Array.from({ length: count }, (_, i) => {
+          const date = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), i + 1);
+          const past = date < today;
+          const active = !!selected && date.toDateString() === selected.toDateString();
+          const seed = (date.getFullYear() * 13 + (date.getMonth() + 1) * 7 + date.getDate() * 3) % 17;
+          const known = date.getFullYear() === 2026 && date.getMonth() === 11 ? AVAILABLE_DATES.find((item) => item.id === (i + 1) + "-dec") : undefined;
+          const price = Math.round(180 * (known?.factor ?? (0.92 + seed / 100)));
+          return <button key={date.toISOString()} type="button" disabled={past} onClick={() => onSelect(formatTravelDate(date))} className={"flex min-h-[47px] min-w-0 flex-col items-center justify-center rounded-lg border px-0.5 py-1 transition disabled:cursor-not-allowed disabled:opacity-25 " + (active ? "border-[#1764D2] bg-blue-50 text-[#1764D2]" : "border-transparent hover:border-blue-100 hover:bg-blue-50")}>
+            <span className={"text-[11px] " + (active ? "font-bold" : "font-medium text-slate-700")}>{i + 1}</span>
+            <span className="text-[8px] font-semibold leading-tight text-[#1764D2]">{formatMoney(price, currency)}</span>
+          </button>;
+        })}
+      </div>
+    </div>
+  );
+}
 
 export function MiTrevelApp() {
   // Language & Currency State
