@@ -1606,8 +1606,8 @@ export function MiTrevelApp() {
                     </div>
 
                     {/* 4. Price & "Выбрать билет" Button */}
-                    <div className="flex min-w-0 w-full flex-col items-stretch justify-center gap-2 xl:items-end xl:pr-0">
-                      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-left xl:justify-end xl:text-right">
+                    <div className="flex min-w-0 w-full flex-col items-stretch justify-center gap-2 xl:items-center xl:pr-7">
+                      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-left xl:justify-center xl:gap-x-1.5 xl:text-center">
                         <span className="text-xs font-semibold text-slate-500">
                           {t.fromPrice}
                         </span>
@@ -1621,7 +1621,7 @@ export function MiTrevelApp() {
                       <button
                         type="button"
                         onClick={() => handleOpenBooking(offer)}
-                        className="w-full min-w-0 rounded-xl bg-[#0066FF] px-3 py-2 text-center text-xs font-bold leading-snug text-white shadow-sm shadow-blue-600/20 transition hover:bg-[#0052CC] active:scale-[0.98] cursor-pointer xl:max-w-full"
+                        className="w-full min-w-0 rounded-xl bg-[#0066FF] px-2.5 py-2 text-center text-xs font-bold leading-snug text-white shadow-sm shadow-blue-600/20 transition hover:bg-[#0052CC] active:scale-[0.98] cursor-pointer xl:max-w-full"
                       >
                         {t.selectTicketBtn}
                       </button>
