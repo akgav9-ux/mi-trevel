@@ -117,7 +117,7 @@ function FlightDateCalendar({ selectedDate, onSelect, currency, lang }: {
     return new Date(start.getFullYear(), start.getMonth(), 1);
   });
   const selected = parseTravelDate(selectedDate);
-  const locale = lang === "RU" ? "ru-RU" : lang === "UZ-LATN" ? "uz-Latn-UZ" : "en-GB";
+  const locale = lang === "RU" ? "ru-RU" : lang === "UZ" ? "uz-UZ" : lang === "KG" ? "ky-KG" : lang === "TJ" ? "tg-TJ" : lang === "KZ" ? "kk-KZ" : "en-GB";
   const title = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(visibleMonth);
   const weekdays = lang === "RU" ? ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"] : lang === "UZ-LATN" ? ["Du","Se","Cho","Pa","Ju","Sha","Ya"] : ["Mo","Tu","We","Th","Fr","Sa","Su"];
   const offset = (visibleMonth.getDay() + 6) % 7;
