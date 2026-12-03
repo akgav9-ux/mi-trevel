@@ -98,7 +98,7 @@ export function CityAutocomplete({
             {label}
           </div>
           <div className="mt-1 flex min-w-0 items-center justify-between gap-1.5">
-            <span className="truncate text-[13px] font-extrabold text-[#0B1B36] leading-tight">
+            <span className="truncate text-[13px] font-medium text-[#0B1B36] leading-tight">
               {selectedAirport.city[lang]}
             </span>
             <span className="shrink-0 rounded-md bg-[#EAF2FF] px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-[#1764C0]">
