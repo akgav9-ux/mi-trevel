@@ -111,9 +111,29 @@ export async function GET(request: NextRequest) {
       signal: AbortSignal.timeout(15000),
     });
 
-    const payload = (await response.json()) as TravelpayoutsResponse;
+    // Read as text first: the provider may return plain text (for example,
+    // "Unauthorized") instead of JSON. Never let that crash response handling.
+    const responseText = await response.text();
+    let payload: TravelpayoutsResponse = {};
+    let responseIsJson = false;
 
-    if (!response.ok || payload.success === false) {
+    try {
+      payload = JSON.parse(responseText) as TravelpayoutsResponse;
+      responseIsJson = true;
+    } catch {
+      // Keep provider response details in server logs only; never log the token.
+    }
+
+    if (!response.ok || !responseIsJson || payload.success === false) {
+      const plainTextError = responseText.trim().slice(0, 300);
+      const isUnauthorized =
+        response.status === 401 ||
+        response.status === 403 ||
+        /unauthorized|forbidden/i.test(plainTextError);
+      const userMessage = isUnauthorized
+        ? "Travelpayouts отклонил запрос: нет доступа к этому API или токен не принят. Проверьте права доступа к Flight Data API в аккаунте Travelpayouts."
+        : payload.error || (plainTextError || "Travelpayouts не смог выполнить поиск.");
+
       console.error("[flight-search] Travelpayouts API error", {
         origin,
         destination,
@@ -121,17 +141,20 @@ export async function GET(request: NextRequest) {
         providerDestination,
         departDate: departDate ?? null,
         providerStatus: response.status,
+        responseIsJson,
         responseSuccess: payload.success ?? null,
         providerError: payload.error ?? null,
+        responseText: responseIsJson ? null : plainTextError,
         responseDataIsNull: payload.data == null,
       });
+
       return NextResponse.json(
         {
           success: false,
-          error: payload.error || "Travelpayouts не смог выполнить поиск.",
+          error: userMessage,
           providerStatus: response.status,
         },
-        { status: response.status >= 400 && response.status < 600 ? response.status : 502 },
+        { status: isUnauthorized ? 502 : (response.status >= 400 && response.status < 600 ? response.status : 502) },
       );
     }
 
