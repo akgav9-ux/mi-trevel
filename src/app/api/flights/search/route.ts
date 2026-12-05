@@ -115,7 +115,7 @@ export async function GET(request: NextRequest) {
         departureAt: ticket.departure_at ?? null,
         returnAt: ticket.return_at ?? null,
         expiresAt: ticket.expires_at ?? null,
-        transfers: Number(ticket.transfers ?? ticket.number_of_changes ?? 0),
+        transfers: ticket.transfers == null && ticket.number_of_changes == null ? null : Number(ticket.transfers ?? ticket.number_of_changes),
       }))
       .filter((ticket) => Number.isFinite(ticket.price) && ticket.price > 0 && (!ticket.expiresAt || new Date(ticket.expiresAt).getTime() > Date.now()))
       .sort((a, b) => a.price - b.price);
