@@ -1436,7 +1436,7 @@ export function AsiyaAirApp() {
               <div className="text-[17px] font-semibold text-[#0D1B36]">
                 {t.foundFlightsPrefix}{" "}
                 <span className="font-extrabold text-[#0066FF]">
-                  {activeOffers.length === 7 ? 248 : activeOffers.length * 35}
+                  {category === "flights" ? (flightSearchDone ? cachedFlights.length : 0) : (activeOffers.length === 7 ? 248 : activeOffers.length * 35)}
                 </span>{" "}
                 {t.foundFlightsSuffix}
               </div>
@@ -2067,7 +2067,7 @@ export function AsiyaAirApp() {
             <div className="mt-5 px-4">
               <div className="mb-2.5 flex items-center justify-between">
                 <h3 className="text-[16px] font-extrabold text-[#0B1832]">
-                  {t.foundFlightsPrefix} {activeOffers.length}{" "}
+                  {t.foundFlightsPrefix} {category === "flights" ? (flightSearchDone ? cachedFlights.length : 0) : activeOffers.length}{" "}
                   {t.foundFlightsSuffix} ({mobileFromCode} → {mobileToCode})
                 </h3>
                 <button
