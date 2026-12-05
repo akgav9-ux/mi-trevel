@@ -17,6 +17,8 @@ type TravelpayoutsTicket = {
   departure_at?: string;
   return_at?: string | null;
   expires_at?: string;
+  transfers?: number;
+  number_of_changes?: number;
 };
 
 type TravelpayoutsResponse = {
@@ -113,8 +115,9 @@ export async function GET(request: NextRequest) {
         departureAt: ticket.departure_at ?? null,
         returnAt: ticket.return_at ?? null,
         expiresAt: ticket.expires_at ?? null,
+        transfers: Number(ticket.transfers ?? ticket.number_of_changes ?? 0),
       }))
-      .filter((ticket) => Number.isFinite(ticket.price) && ticket.price > 0)
+      .filter((ticket) => Number.isFinite(ticket.price) && ticket.price > 0 && (!ticket.expiresAt || new Date(ticket.expiresAt).getTime() > Date.now()))
       .sort((a, b) => a.price - b.price);
 
     return NextResponse.json({
