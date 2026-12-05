@@ -52,9 +52,22 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  if ((departDate && !DATE_VALUE.test(departDate)) || (returnDate && !DATE_VALUE.test(returnDate))) {
+  const isValidTravelDate = (value: string) => {
+    if (!DATE_VALUE.test(value)) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    if (month < 1 || month > 12) return false;
+    if (day !== undefined) {
+      const parsed = new Date(Date.UTC(year, month - 1, day));
+      return parsed.getUTCFullYear() === year
+        && parsed.getUTCMonth() === month - 1
+        && parsed.getUTCDate() === day;
+    }
+    return true;
+  };
+
+  if ((departDate && !isValidTravelDate(departDate)) || (returnDate && !isValidTravelDate(returnDate))) {
     return NextResponse.json(
-      { success: false, error: "Дата должна быть в формате YYYY-MM или YYYY-MM-DD." },
+      { success: false, error: "Укажите существующую дату в формате YYYY-MM или YYYY-MM-DD." },
       { status: 400 },
     );
   }
