@@ -114,6 +114,17 @@ export async function GET(request: NextRequest) {
     const payload = (await response.json()) as TravelpayoutsResponse;
 
     if (!response.ok || payload.success === false) {
+      console.error("[flight-search] Travelpayouts API error", {
+        origin,
+        destination,
+        providerOrigin,
+        providerDestination,
+        departDate: departDate ?? null,
+        providerStatus: response.status,
+        responseSuccess: payload.success ?? null,
+        providerError: payload.error ?? null,
+        responseDataIsNull: payload.data == null,
+      });
       return NextResponse.json(
         {
           success: false,
@@ -172,6 +183,15 @@ export async function GET(request: NextRequest) {
       flights,
     });
   } catch (error) {
+    console.error("[flight-search] Request failed", {
+      origin,
+      destination,
+      providerOrigin,
+      providerDestination,
+      departDate: departDate ?? null,
+      errorName: error instanceof Error ? error.name : "UnknownError",
+      errorMessage: error instanceof Error ? error.message : String(error),
+    });
     const message =
       error instanceof Error && error.name === "TimeoutError"
         ? "Travelpayouts не ответил за 15 секунд. Попробуйте ещё раз."
