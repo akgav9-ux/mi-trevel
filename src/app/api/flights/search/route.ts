@@ -117,7 +117,13 @@ export async function GET(request: NextRequest) {
         expiresAt: ticket.expires_at ?? null,
         transfers: ticket.transfers == null && ticket.number_of_changes == null ? null : Number(ticket.transfers ?? ticket.number_of_changes),
       }))
-      .filter((ticket) => Number.isFinite(ticket.price) && ticket.price > 0 && (!ticket.expiresAt || new Date(ticket.expiresAt).getTime() > Date.now()))
+      .filter((ticket) => {
+        if (!Number.isFinite(ticket.price) || ticket.price <= 0) return false;
+        if (ticket.expiresAt && new Date(ticket.expiresAt).getTime() <= Date.now()) return false;
+        if (departDate && (!ticket.departureAt || !ticket.departureAt.startsWith(departDate))) return false;
+        if (returnDate && (!ticket.returnAt || !ticket.returnAt.startsWith(returnDate))) return false;
+        return true;
+      })
       .sort((a, b) => a.price - b.price);
 
     return NextResponse.json({
