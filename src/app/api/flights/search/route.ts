@@ -125,7 +125,9 @@ export async function GET(request: NextRequest) {
     }
 
     const destinationData = payload.data?.[providerDestination] ?? {};
-    const flights = Object.values(destinationData)
+    const rawTickets = Object.values(destinationData)
+      .filter((ticket): ticket is TravelpayoutsTicket => Boolean(ticket));
+    const flights = rawTickets
       .filter((ticket): ticket is TravelpayoutsTicket => Boolean(ticket))
       .map((ticket) => ({
         price: Number(ticket.price),
@@ -145,6 +147,19 @@ export async function GET(request: NextRequest) {
         return true;
       })
       .sort((a, b) => a.price - b.price);
+
+    console.info("[flight-search] Travelpayouts response", {
+      origin,
+      destination,
+      providerOrigin,
+      providerDestination,
+      departDate: departDate ?? null,
+      providerStatus: response.status,
+      responseSuccess: payload.success ?? null,
+      dataKeys: payload.data ? Object.keys(payload.data) : [],
+      rawTicketCount: rawTickets.length,
+      mappedFlightCount: flights.length,
+    });
 
     return NextResponse.json({
       success: true,
