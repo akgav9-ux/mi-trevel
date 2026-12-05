@@ -78,6 +78,18 @@ interface BookingRecord {
   status: string;
 }
 
+
+interface CachedFlightResult {
+  price: number;
+  currency: string;
+  airline: string | null;
+  flightNumber: string | number | null;
+  departureAt: string | null;
+  returnAt: string | null;
+  expiresAt: string | null;
+  transfers: number;
+}
+
 const AVAILABLE_DATES = [
   { id: "10-dec", ru: "10 дек. 2026", short: "10 дек.", factor: 0.95 },
   { id: "11-dec", ru: "11 дек. 2026", short: "11 дек.", factor: 1.05 },
@@ -246,6 +258,10 @@ export function AsiyaAirApp() {
     "home" | "tickets" | "favorites" | "profile"
   >("home");
   const [mobileShowResults, setMobileShowResults] = useState(false);
+  const [flightSearchLoading, setFlightSearchLoading] = useState(false);
+  const [flightSearchError, setFlightSearchError] = useState("");
+  const [flightSearchDone, setFlightSearchDone] = useState(false);
+  const [cachedFlights, setCachedFlights] = useState<CachedFlightResult[]>([]);
 
   const t = TRANSLATIONS[lang];
   const demoNotice = {
@@ -334,6 +350,49 @@ export function AsiyaAirApp() {
   }, []);
 
   const totalPassengers = adults + childrenCount + infants;
+
+  const handleFlightSearch = async (isMobile = false) => {
+    const origin = (isMobile ? mobileFromCode : pcFromCode).toUpperCase();
+    const destination = (isMobile ? mobileToCode : pcToCode).toUpperCase();
+    const toIsoDate = (value: string) => {
+      const parsed = parseTravelDate(value);
+      if (!parsed) return "";
+      return [parsed.getFullYear(), String(parsed.getMonth() + 1).padStart(2, "0"), String(parsed.getDate()).padStart(2, "0")].join("-");
+    };
+
+    setFlightSearchLoading(true);
+    setFlightSearchError("");
+    setFlightSearchDone(false);
+    setCachedFlights([]);
+    if (isMobile) setMobileShowResults(true);
+
+    try {
+      const query = new URLSearchParams({ origin, destination, currency });
+      const departure = toIsoDate(departDate);
+      const returning = toIsoDate(returnDate);
+      if (departure) query.set("departDate", departure);
+      if (returning) query.set("returnDate", returning);
+      const response = await fetch(`/api/flights/search?${query.toString()}`, { cache: "no-store" });
+      const payload = await response.json();
+      if (!response.ok || !payload.success) {
+        throw new Error(payload.error || "Не удалось получить цены. Попробуйте позже.");
+      }
+      setCachedFlights(Array.isArray(payload.flights) ? payload.flights : []);
+      setFlightSearchDone(true);
+    } catch (error) {
+      setFlightSearchError(error instanceof Error ? error.message : "Ошибка поиска авиабилетов.");
+      setFlightSearchDone(true);
+    } finally {
+      setFlightSearchLoading(false);
+    }
+  };
+
+  const formatCachedPrice = (price: number, code: string) => new Intl.NumberFormat(lang === "RU" ? "ru-RU" : "en-US", {
+    style: "currency", currency: code, maximumFractionDigits: 0,
+  }).format(price);
+  const formatCachedDateTime = (value: string | null) => value
+    ? new Intl.DateTimeFormat(lang === "RU" ? "ru-RU" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(value))
+    : "Дата не указана";
 
   const changeAdults = (next: number) => { const safe = Math.max(1, Math.min(9 - childrenCount - infants, next)); setAdults(safe); if (infants > safe) setInfants(safe); };
   const changeChildren = (next: number) => setChildrenCount(Math.max(0, Math.min(6, 9 - adults - infants, next)));
@@ -1089,6 +1148,7 @@ export function AsiyaAirApp() {
                   setDepartPickerOpen(false);
                   setReturnPickerOpen(false);
                   setPassengerDropdownOpen(false);
+                  if (category === "flights") void handleFlightSearch(false);
                 }}
                 className="flex h-[54px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0066FF] px-7 text-[15px] font-bold text-white shadow-md shadow-blue-600/25 hover:bg-[#0055D4] active:scale-[0.99] transition cursor-pointer"
               >
@@ -1433,10 +1493,30 @@ export function AsiyaAirApp() {
             </div>
 
             {/* Flight Cards Stack */}
-            <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-              {demoNotice}
-            </p>
-            <div className="space-y-3.5">
+            {category === "flights" ? (
+              <div className="space-y-3.5">
+                {flightSearchLoading && <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5 text-sm font-semibold text-blue-800">Ищем цены в кэше Travelpayouts…</div>}
+                {flightSearchError && <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{flightSearchError}</div>}
+                {flightSearchDone && !flightSearchError && cachedFlights.length === 0 && <div className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">В кэше Travelpayouts не найдено подходящих цен для этого маршрута и даты. Попробуйте изменить дату или направление.</div>}
+                {cachedFlights.map((flight, index) => (
+                  <article key={`${flight.airline ?? "air"}-${flight.flightNumber ?? index}-${flight.departureAt ?? index}`} className="rounded-2xl border border-slate-100 bg-white p-4 shadow-xs md:flex md:items-center md:justify-between md:gap-5">
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-[#0D1B36]">{flight.airline ?? "Авиакомпания не указана"}{flight.flightNumber ? ` · рейс ${flight.flightNumber}` : ""}</div>
+                      <div className="mt-1 text-xs text-slate-500">{pcFromCode} → {pcToCode}</div>
+                      <div className="mt-2 text-sm font-semibold text-slate-700">{formatCachedDateTime(flight.departureAt)}</div>
+                      {flight.returnAt && <div className="mt-1 text-xs text-slate-500">Обратно: {formatCachedDateTime(flight.returnAt)}</div>}
+                      <div className="mt-1 text-xs text-slate-500">{flight.transfers === 0 ? "Пересадки не указаны / прямой" : `Пересадок: ${flight.transfers}`}</div>
+                      {flight.expiresAt && <div className="mt-1 text-[11px] text-slate-400">Цена действительна по данным кэша до: {formatCachedDateTime(flight.expiresAt)}</div>}
+                    </div>
+                    <div className="mt-3 shrink-0 md:mt-0 md:text-right"><div className="text-xl font-extrabold text-[#0066FF]">{formatCachedPrice(flight.price, flight.currency)}</div><div className="mt-1 text-[11px] text-slate-500">Цена из кэша, проверьте перед покупкой</div></div>
+                  </article>
+                ))}
+                {!flightSearchDone && !flightSearchLoading && !flightSearchError && <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">Выберите направление и даты, затем нажмите «Найти билеты», чтобы загрузить цены.</div>}
+              </div>
+            ) : (
+              <>
+                <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{demoNotice}</p>
+                <div className="space-y-3.5">
               {activeOffers.map((offer) => {
                 const isFav = favoritesList.includes(offer.id);
                 return (
@@ -1557,7 +1637,9 @@ export function AsiyaAirApp() {
                   </div>
                 );
               })}
-            </div>
+                </div>
+              </>
+            )}
           </section>
         </div>
       </main>
@@ -1936,7 +2018,7 @@ export function AsiyaAirApp() {
             {/* Full-Width Blue Search Button (🔍 Найти билеты) */}
             <button
               type="button"
-              onClick={() => setMobileShowResults(true)}
+              onClick={() => { if (category === "flights") void handleFlightSearch(true); else setMobileShowResults(true); }}
               className="mt-2.5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1764D2] to-[#0066FF] text-[13px] font-bold text-white shadow-[0_6px_16px_rgba(0,102,255,0.22)] transition hover:brightness-105 active:scale-[0.99] cursor-pointer"
             >
               <Search className="h-4 w-4" />
@@ -1996,10 +2078,23 @@ export function AsiyaAirApp() {
                   Скрыть
                 </button>
               </div>
-              <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                {demoNotice}
-              </p>
-              <div className="space-y-2.5">
+              {category === "flights" ? (
+                <div className="space-y-2.5">
+                  {flightSearchLoading && <div className="rounded-xl bg-blue-50 p-4 text-xs font-semibold text-blue-800">Ищем цены в Travelpayouts…</div>}
+                  {flightSearchError && <div role="alert" className="rounded-xl bg-rose-50 p-4 text-xs text-rose-700">{flightSearchError}</div>}
+                  {flightSearchDone && !flightSearchError && cachedFlights.length === 0 && <div className="rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-600">Цены по этому маршруту не найдены. Попробуйте другие даты.</div>}
+                  {cachedFlights.map((flight, index) => <article key={`${flight.airline ?? "air"}-${flight.flightNumber ?? index}-${index}`} className="rounded-2xl border border-slate-100 bg-white p-3.5 shadow-xs">
+                    <div className="flex items-start justify-between gap-3"><div className="min-w-0"><div className="text-xs font-bold text-[#0B1832]">{flight.airline ?? "Авиакомпания не указана"}{flight.flightNumber ? ` · ${flight.flightNumber}` : ""}</div><div className="mt-1 text-[11px] text-slate-500">{mobileFromCode} → {mobileToCode}</div></div><div className="shrink-0 text-right text-sm font-extrabold text-[#0066FF]">{formatCachedPrice(flight.price, flight.currency)}</div></div>
+                    <div className="mt-2 text-xs font-semibold text-slate-700">{formatCachedDateTime(flight.departureAt)}</div>
+                    {flight.returnAt && <div className="mt-1 text-[11px] text-slate-500">Обратно: {formatCachedDateTime(flight.returnAt)}</div>}
+                    {flight.expiresAt && <div className="mt-1 text-[10px] text-slate-400">Кэш до: {formatCachedDateTime(flight.expiresAt)}</div>}
+                  </article>)}
+                  {!flightSearchDone && !flightSearchLoading && !flightSearchError && <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center text-xs text-slate-500">Нажмите «Найти билеты», чтобы загрузить цены.</div>}
+                </div>
+              ) : (
+                <>
+                  <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{demoNotice}</p>
+                  <div className="space-y-2.5">
                 {activeOffers.slice(0, category === "tours" ? 6 : 4).map((offer) => (
                   <div
                     key={offer.id}
@@ -2048,7 +2143,9 @@ export function AsiyaAirApp() {
                     </button>
                   </div>
                 ))}
-              </div>
+                  </div>
+                </>
+              )}
             </div>
           )}
 
