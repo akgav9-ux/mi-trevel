@@ -7,7 +7,8 @@ const IATA_CODE = /^[A-Z]{3}$/;
 const DATE_VALUE = /^\d{4}-\d{2}(-\d{2})?$/;
 const CURRENCIES = new Set([
   "RUB", "USD", "EUR", "UZS", "KGS", "TJS", "KZT",
-  "BYN", "AZN", "GEL", "TRY", "AED",
+  "BYN", "AZN", "GEL", "TRY", "AED", "GBP", "CNY", "JPY",
+  "KRW", "INR", "CHF", "CAD", "SAR",
 ]);
 
 type TravelpayoutsTicket = {
