@@ -86,9 +86,15 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  // Travelpayouts cached-prices endpoint expects city IATA codes.
+  // The UI may show a specific Moscow airport (SVO/DME/VKO), but the API
+  // route must use the metropolitan city code MOW.
+  const providerOrigin = ["SVO", "DME", "VKO"].includes(origin) ? "MOW" : origin;
+  const providerDestination = ["SVO", "DME", "VKO"].includes(destination) ? "MOW" : destination;
+
   const apiUrl = new URL("https://api.travelpayouts.com/v1/prices/cheap");
-  apiUrl.searchParams.set("origin", origin);
-  apiUrl.searchParams.set("destination", destination);
+  apiUrl.searchParams.set("origin", providerOrigin);
+  apiUrl.searchParams.set("destination", providerDestination);
   apiUrl.searchParams.set("currency", currency);
   if (departDate) apiUrl.searchParams.set("depart_date", departDate);
   if (returnDate) apiUrl.searchParams.set("return_date", returnDate);
@@ -118,7 +124,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const destinationData = payload.data?.[destination] ?? {};
+    const destinationData = payload.data?.[providerDestination] ?? {};
     const flights = Object.values(destinationData)
       .filter((ticket): ticket is TravelpayoutsTicket => Boolean(ticket))
       .map((ticket) => ({
@@ -145,7 +151,7 @@ export async function GET(request: NextRequest) {
       source: "travelpayouts-data-api",
       cachedData: true,
       notice: "Цены получены из кэшированных поисков Travelpayouts. Перед покупкой проверьте актуальную стоимость у продавца.",
-      route: { origin, destination, departDate: departDate ?? null, returnDate: returnDate ?? null },
+      route: { origin, destination, providerOrigin, providerDestination, departDate: departDate ?? null, returnDate: returnDate ?? null },
       currency,
       count: flights.length,
       flights,
