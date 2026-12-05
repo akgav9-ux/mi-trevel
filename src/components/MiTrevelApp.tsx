@@ -87,7 +87,7 @@ interface CachedFlightResult {
   departureAt: string | null;
   returnAt: string | null;
   expiresAt: string | null;
-  transfers: number;
+  transfers: number | null;
 }
 
 const AVAILABLE_DATES = [
@@ -1441,7 +1441,7 @@ export function AsiyaAirApp() {
                 {t.foundFlightsSuffix}
               </div>
 
-              <div className="relative flex items-center gap-2.5">
+              {category !== "flights" && <div className="relative flex items-center gap-2.5">
                 <span className="text-[14px] text-slate-500">
                   {t.sortByLabel}
                 </span>
@@ -1489,7 +1489,7 @@ export function AsiyaAirApp() {
                     ))}
                   </div>
                 )}
-              </div>
+              </div>}
             </div>
 
             {/* Flight Cards Stack */}
@@ -1505,7 +1505,7 @@ export function AsiyaAirApp() {
                       <div className="mt-1 text-xs text-slate-500">{pcFromCode} → {pcToCode}</div>
                       <div className="mt-2 text-sm font-semibold text-slate-700">{formatCachedDateTime(flight.departureAt)}</div>
                       {flight.returnAt && <div className="mt-1 text-xs text-slate-500">Обратно: {formatCachedDateTime(flight.returnAt)}</div>}
-                      <div className="mt-1 text-xs text-slate-500">{flight.transfers === 0 ? "Пересадки не указаны / прямой" : `Пересадок: ${flight.transfers}`}</div>
+                      <div className="mt-1 text-xs text-slate-500">{flight.transfers == null ? "Количество пересадок не указано" : flight.transfers === 0 ? "Без пересадок" : `Пересадок: ${flight.transfers}`}</div>
                       {flight.expiresAt && <div className="mt-1 text-[11px] text-slate-400">Цена действительна по данным кэша до: {formatCachedDateTime(flight.expiresAt)}</div>}
                     </div>
                     <div className="mt-3 shrink-0 md:mt-0 md:text-right"><div className="text-xl font-extrabold text-[#0066FF]">{formatCachedPrice(flight.price, flight.currency)}</div><div className="mt-1 text-[11px] text-slate-500">Цена из кэша, проверьте перед покупкой</div></div>
