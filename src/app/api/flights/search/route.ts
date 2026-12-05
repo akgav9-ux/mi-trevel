@@ -1,0 +1,138 @@
+import { NextRequest, NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const IATA_CODE = /^[A-Z]{3}$/;
+const DATE_VALUE = /^\d{4}-\d{2}(-\d{2})?$/;
+const CURRENCIES = new Set([
+  "RUB", "USD", "EUR", "UZS", "KGS", "TJS", "KZT",
+  "BYN", "AZN", "GEL", "TRY", "AED",
+]);
+
+type TravelpayoutsTicket = {
+  price?: number;
+  airline?: string;
+  flight_number?: number | string;
+  departure_at?: string;
+  return_at?: string | null;
+  expires_at?: string;
+};
+
+type TravelpayoutsResponse = {
+  success?: boolean;
+  data?: Record<string, Record<string, TravelpayoutsTicket>>;
+  error?: string | null;
+};
+
+export async function GET(request: NextRequest) {
+  const token = process.env.TRAVELPAYOUTS_TOKEN;
+
+  if (!token) {
+    return NextResponse.json(
+      { success: false, error: "TRAVELPAYOUTS_TOKEN is not configured on the server." },
+      { status: 503 },
+    );
+  }
+
+  const params = request.nextUrl.searchParams;
+  const origin = (params.get("origin") ?? "").trim().toUpperCase();
+  const destination = (params.get("destination") ?? "").trim().toUpperCase();
+  const departDate = params.get("departDate")?.trim();
+  const returnDate = params.get("returnDate")?.trim();
+  const currency = (params.get("currency") ?? "RUB").trim().toUpperCase();
+
+  if (!IATA_CODE.test(origin) || !IATA_CODE.test(destination) || origin === destination) {
+    return NextResponse.json(
+      { success: false, error: "Укажите корректные IATA-коды городов вылета и прилёта." },
+      { status: 400 },
+    );
+  }
+
+  if ((departDate && !DATE_VALUE.test(departDate)) || (returnDate && !DATE_VALUE.test(returnDate))) {
+    return NextResponse.json(
+      { success: false, error: "Дата должна быть в формате YYYY-MM или YYYY-MM-DD." },
+      { status: 400 },
+    );
+  }
+
+  if (returnDate && departDate && returnDate < departDate) {
+    return NextResponse.json(
+      { success: false, error: "Дата возвращения не может быть раньше даты вылета." },
+      { status: 400 },
+    );
+  }
+
+  if (!CURRENCIES.has(currency)) {
+    return NextResponse.json(
+      { success: false, error: "Неподдерживаемая валюта." },
+      { status: 400 },
+    );
+  }
+
+  const apiUrl = new URL("https://api.travelpayouts.com/v1/prices/cheap");
+  apiUrl.searchParams.set("origin", origin);
+  apiUrl.searchParams.set("destination", destination);
+  apiUrl.searchParams.set("currency", currency);
+  if (departDate) apiUrl.searchParams.set("depart_date", departDate);
+  if (returnDate) apiUrl.searchParams.set("return_date", returnDate);
+
+  try {
+    const response = await fetch(apiUrl, {
+      method: "GET",
+      headers: {
+        "X-Access-Token": token,
+        "Accept": "application/json",
+        "Accept-Encoding": "gzip, deflate",
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    });
+
+    const payload = (await response.json()) as TravelpayoutsResponse;
+
+    if (!response.ok || payload.success === false) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: payload.error || "Travelpayouts не смог выполнить поиск.",
+          providerStatus: response.status,
+        },
+        { status: response.status >= 400 && response.status < 600 ? response.status : 502 },
+      );
+    }
+
+    const destinationData = payload.data?.[destination] ?? {};
+    const flights = Object.values(destinationData)
+      .filter((ticket): ticket is TravelpayoutsTicket => Boolean(ticket))
+      .map((ticket) => ({
+        price: Number(ticket.price),
+        currency,
+        airline: ticket.airline ?? null,
+        flightNumber: ticket.flight_number ?? null,
+        departureAt: ticket.departure_at ?? null,
+        returnAt: ticket.return_at ?? null,
+        expiresAt: ticket.expires_at ?? null,
+      }))
+      .filter((ticket) => Number.isFinite(ticket.price) && ticket.price > 0)
+      .sort((a, b) => a.price - b.price);
+
+    return NextResponse.json({
+      success: true,
+      source: "travelpayouts-data-api",
+      cachedData: true,
+      notice: "Цены получены из кэшированных поисков Travelpayouts. Перед покупкой проверьте актуальную стоимость у продавца.",
+      route: { origin, destination, departDate: departDate ?? null, returnDate: returnDate ?? null },
+      currency,
+      count: flights.length,
+      flights,
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error && error.name === "TimeoutError"
+        ? "Travelpayouts не ответил за 15 секунд. Попробуйте ещё раз."
+        : "Не удалось связаться с Travelpayouts. Попробуйте позже.";
+
+    return NextResponse.json({ success: false, error: message }, { status: 502 });
+  }
+}
